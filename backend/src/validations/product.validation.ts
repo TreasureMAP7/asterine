@@ -58,7 +58,11 @@ export const updateProductSchema = z
     message: "Provide at least one field for updates",
   });
 
-export const productIdSchema = z.object({
+export const productParamsSchema = z.object({
+  restaurantId: z.coerce
+    .number()
+    .int("Restaurant ID must be an integer")
+    .positive("Restaurant ID must be a positive number"),
   productId: z.coerce
     .number()
     .int("Product ID must be an integer")

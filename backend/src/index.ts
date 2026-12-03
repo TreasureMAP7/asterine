@@ -14,15 +14,15 @@ const port = 5000;
 app.use(express.json());
 
 app.use("/api/v1/auth", authRouter);
-app.use("/api/v1/order", orderRouter);
-app.use("/api/v1/restaurant", restaurantRouter);
+app.use("/api/v1/orders", orderRouter);
+app.use("/api/v1/restaurants", restaurantRouter);
 app.use("/api/v1/staff", staffRouter);
 app.use("/api/v1/applications", applicationRouter);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(specs));
 
 app.get("/", (req, res) => {
-  res.send("Welcome to MCSME App!!!");
+  res.send("Welcome to MCSME App");
 });
 
 app.listen(port, () => {

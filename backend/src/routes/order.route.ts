@@ -16,5 +16,4 @@ router.get("/:orderId", OrderController.getOrderById);
 router.delete("/:orderId", OrderController.cancelOrder);
 router.patch("/:orderId/status", isStaff, OrderController.updateOrderStatus);
 
-
 export default router;

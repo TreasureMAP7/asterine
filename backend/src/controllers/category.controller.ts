@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { AuthRequest } from "../middlewares/auth.middleware";
 import {
-  categoryIdSchema,
+  categoryParamsSchema,
   createCategorySchema,
   restaurantIdSchema,
   updateCategorySchema,
@@ -113,6 +113,20 @@ export class CategoryController {
 
       const { restaurantId } = params.data;
 
+      const restaurant = await db.query.restaurantsTable.findFirst({
+        where: and(
+          eq(restaurantsTable.id, restaurantId),
+          eq(restaurantsTable.isDeleted, false),
+        ),
+      });
+
+      if (!restaurant) {
+        return res.status(404).json({
+          success: false,
+          message: "Restaurant not found",
+        });
+      }
+
       const categories = await db.query.categoriesTable.findMany({
         where: and(
           eq(categoriesTable.restaurantId, restaurantId),
@@ -143,7 +157,7 @@ export class CategoryController {
 
   getCategoryById = async (req: Request, res: Response) => {
     try {
-      const params = categoryIdSchema.safeParse(req.params);
+      const params = categoryParamsSchema.safeParse(req.params);
 
       if (!params.success) {
         return res.status(400).json({
@@ -153,11 +167,12 @@ export class CategoryController {
         });
       }
 
-      const { categoryId } = params.data;
+      const { restaurantId, categoryId } = params.data;
 
       const category = await db.query.categoriesTable.findFirst({
         where: and(
           eq(categoriesTable.id, categoryId),
+          eq(categoriesTable.restaurantId, restaurantId),
           eq(categoriesTable.isDeleted, false),
         ),
       });
@@ -192,7 +207,7 @@ export class CategoryController {
 
   updateCategory = async (req: AuthRequest, res: Response) => {
     try {
-      const params = categoryIdSchema.safeParse(req.params);
+      const params = categoryParamsSchema.safeParse(req.params);
 
       if (!params.success) {
         return res.status(400).json({
@@ -272,7 +287,7 @@ export class CategoryController {
 
   deleteCategory = async (req: AuthRequest, res: Response) => {
     try {
-      const params = categoryIdSchema.safeParse(req.params);
+      const params = categoryParamsSchema.safeParse(req.params);
 
       if (!params.success) {
         return res.status(400).json({

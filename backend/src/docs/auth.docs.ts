@@ -192,3 +192,22 @@
  *       404:
  *         description: User not found
  */
+
+/**
+ * @swagger
+ * /auth/delete:
+ *   delete:
+ *     summary: Delete user account permanently
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: User account deleted successfully
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: User not found
+ *       500:
+ *         description: Internal server error
+ */

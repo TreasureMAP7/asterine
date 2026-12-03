@@ -11,22 +11,12 @@ import { usersTable } from "../config/schema";
 export class StaffController {
   getStaff = async (req: AuthRequest, res: Response) => {
     try {
-      const params = restaurantIdSchema.safeParse(req.params);
+      const restaurantId = req.user!.restaurantId;
 
-      if (!params.success) {
-        return res.status(400).json({
-          success: false,
-          message: "Validation failed",
-          errors: params.error.issues,
-        });
-      }
-
-      const { restaurantId } = params.data;
-
-      if (req.user!.restaurantId !== restaurantId) {
+      if (!restaurantId) {
         return res.status(403).json({
           success: false,
-          message: "You do not have permission to view staff",
+          message: "You do not own any restaurant",
         });
       }
 
@@ -76,6 +66,14 @@ export class StaffController {
       }
 
       const { staffId } = params.data;
+      const restaurantId = req.user!.restaurantId;
+
+      if (!restaurantId) {
+        return res.status(403).json({
+          success: false,
+          message: "You do not own any restaurant",
+        });
+      }
 
       const staff = await db.query.usersTable.findFirst({
         where: and(
@@ -92,7 +90,7 @@ export class StaffController {
         });
       }
 
-      if (req.user!.restaurantId !== staff.restaurantId) {
+      if (restaurantId !== staff.restaurantId) {
         return res.status(403).json({
           success: false,
           message: "You do not have permission to view this staff",
@@ -137,6 +135,14 @@ export class StaffController {
       }
 
       const { staffId } = params.data;
+      const restaurantId = req.user!.restaurantId;
+
+      if (!restaurantId) {
+        return res.status(403).json({
+          success: false,
+          message: "You do not own any restaurant",
+        });
+      }
 
       const staff = await db.query.usersTable.findFirst({
         where: and(
@@ -153,7 +159,7 @@ export class StaffController {
         });
       }
 
-      if (req.user!.restaurantId !== staff.restaurantId) {
+      if (restaurantId !== staff.restaurantId) {
         return res.status(403).json({
           success: false,
           message: "You do not have permission to delete this staff",

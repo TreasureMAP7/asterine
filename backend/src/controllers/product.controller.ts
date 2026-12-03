@@ -2,13 +2,17 @@ import { Request, Response } from "express";
 import { AuthRequest } from "../middlewares/auth.middleware";
 import {
   createProductSchema,
-  productIdSchema,
+  productParamsSchema,
   restaurantIdSchema,
   updateProductSchema,
 } from "../validations/product.validation";
 import { db } from "../config/db";
 import { and, eq } from "drizzle-orm";
-import { categoriesTable, productsTable } from "../config/schema";
+import {
+  categoriesTable,
+  productsTable,
+  restaurantsTable,
+} from "../config/schema";
 import {
   deleteFromCloudinary,
   uploadToCloudinary,
@@ -39,8 +43,7 @@ export class ProductController {
         });
       }
 
-      const { categoryId, name, description, price, stock } =
-        validation.data;
+      const { categoryId, name, description, price, stock } = validation.data;
 
       if (req.user!.restaurantId !== restaurantId) {
         return res.status(403).json({
@@ -137,6 +140,20 @@ export class ProductController {
 
       const { restaurantId } = params.data;
 
+      const restaurant = await db.query.restaurantsTable.findFirst({
+        where: and(
+          eq(restaurantsTable.id, restaurantId),
+          eq(restaurantsTable.isDeleted, false),
+        ),
+      });
+
+      if (!restaurant) {
+        return res.status(404).json({
+          success: false,
+          message: "Restaurant not found",
+        });
+      }
+
       const products = await db.query.productsTable.findMany({
         where: and(
           eq(productsTable.restaurantId, restaurantId),
@@ -171,7 +188,7 @@ export class ProductController {
 
   getProductById = async (req: Request, res: Response) => {
     try {
-      const params = productIdSchema.safeParse(req.params);
+      const params = productParamsSchema.safeParse(req.params);
 
       if (!params.success) {
         return res.status(400).json({
@@ -181,11 +198,12 @@ export class ProductController {
         });
       }
 
-      const { productId } = params.data;
+      const { restaurantId, productId } = params.data;
 
       const product = await db.query.productsTable.findFirst({
         where: and(
           eq(productsTable.id, productId),
+          eq(productsTable.restaurantId, restaurantId),
           eq(productsTable.isDeleted, false),
         ),
       });
@@ -224,7 +242,7 @@ export class ProductController {
 
   updateProduct = async (req: AuthRequest, res: Response) => {
     try {
-      const params = productIdSchema.safeParse(req.params);
+      const params = productParamsSchema.safeParse(req.params);
 
       if (!params.success) {
         return res.status(400).json({
@@ -286,23 +304,6 @@ export class ProductController {
         }
       }
 
-      let imageUrl: string | undefined;
-      let imagePublicId: string | undefined;
-
-      if (req.file) {
-        const uploadResult = await uploadToCloudinary(req.file.buffer);
-        imageUrl = uploadResult.secure_url;
-        imagePublicId = uploadResult.public_id;
-
-        if (product.imagePublicId) {
-          try {
-            await deleteFromCloudinary(product.imagePublicId);
-          } catch (error) {
-            console.error("Failed to delete old product image:", error);
-          }
-        }
-      }
-
       await db
         .update(productsTable)
         .set({
@@ -311,7 +312,6 @@ export class ProductController {
           ...(description !== undefined && { description }),
           ...(price !== undefined && { price: String(price) }),
           ...(stock !== undefined && { stock }),
-          ...(req.file && { imageUrl, imagePublicId }),
         })
         .where(eq(productsTable.id, productId));
 
@@ -346,7 +346,7 @@ export class ProductController {
 
   updateProductImage = async (req: AuthRequest, res: Response) => {
     try {
-      const params = productIdSchema.safeParse(req.params);
+      const params = productParamsSchema.safeParse(req.params);
 
       if (!params.success) {
         return res.status(400).json({
@@ -422,7 +422,7 @@ export class ProductController {
 
   deleteProduct = async (req: AuthRequest, res: Response) => {
     try {
-      const params = productIdSchema.safeParse(req.params);
+      const params = productParamsSchema.safeParse(req.params);
 
       if (!params.success) {
         return res.status(400).json({
