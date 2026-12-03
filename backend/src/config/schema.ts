@@ -11,13 +11,14 @@ import {
 
 export const userRoles = ["user", "owner", "staff", "admin"] as const;
 export const applicationStatuses = ["approved", "pending", "rejected"] as const;
-export const applicationTypes = ["employment", "resignation"] as const
+export const applicationTypes = ["employment", "resignation"] as const;
 export const orderStatuses = [
   "completed",
   "pending",
   "preparing",
   "cancelled",
 ] as const;
+export const orderTypes = ["pickup", "delivery", "walk_in"] as const;
 
 export const restaurantsTable = mysqlTable("restaurants", {
   id: int("restaurant_id").autoincrement().primaryKey(),
@@ -26,6 +27,9 @@ export const restaurantsTable = mysqlTable("restaurants", {
   address: text("address").notNull(),
   email: varchar("email", { length: 100 }).notNull().unique(),
   phone: varchar("phone", { length: 20 }).notNull().unique(),
+  deliveryFee: decimal("delivery_fee", { precision: 12, scale: 2 })
+    .notNull()
+    .default("0"),
   imageUrl: text("image_url"),
   imagePublicId: varchar("image_public_id", { length: 255 }),
   isDeleted: boolean("is_deleted").default(false),
@@ -98,9 +102,9 @@ export const productsTable = mysqlTable("products", {
     .references(() => restaurantsTable.id, {
       onDelete: "cascade",
     }),
-  name: varchar("name", { length: 255 }),
+  name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
-  price: decimal("price", { precision: 12, scale: 2 }),
+  price: decimal("price", { precision: 12, scale: 2 }).notNull(),
   stock: int("stock").notNull(),
   imageUrl: text("image_url"),
   imagePublicId: varchar("image_public_id", { length: 255 }),
@@ -120,12 +124,19 @@ export const ordersTable = mysqlTable("orders", {
   customerId: int("customer_id").references(() => usersTable.id, {
     onDelete: "set null",
   }),
+  orderType: mysqlEnum("order_type", orderTypes).notNull().default("delivery"),
   customerName: varchar("customer_name", { length: 255 }),
   customerPhone: varchar("customer_phone", { length: 20 }),
+  customerEmail: varchar("customer_email", { length: 100 }),
   status: mysqlEnum("status", orderStatuses).notNull().default("pending"),
   subtotal: decimal("subtotal", { precision: 12, scale: 2 }).notNull(),
-  deliveryFee: decimal("delivery_fee", { precision: 12, scale: 2 }).notNull(),
+  deliveryAddress: text("deliver_address"),
+  deliveryFee: decimal("delivery_fee", { precision: 12, scale: 2 })
+    .notNull()
+    .default("0"),
   total: decimal("total", { precision: 12, scale: 2 }).notNull(),
+  rating: int("rating"),
+  ratedAt: timestamp("rated_at"),
   note: text("note"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow(),

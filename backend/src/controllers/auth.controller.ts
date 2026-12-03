@@ -139,6 +139,7 @@ export class AuthController {
           id: user.id,
           username: user.username,
           role: user.role,
+          restaurantId: user.restaurantId
         },
         process.env.JWT_SECRET as string,
         {
@@ -174,7 +175,7 @@ export class AuthController {
 
   getUser = async (req: AuthRequest, res: Response) => {
     try {
-      const userId = req.user?.id;
+      const userId = req.user!.id;
 
       if (!userId) {
         return res.status(401).json({
@@ -221,14 +222,7 @@ export class AuthController {
 
   updateProfile = async (req: AuthRequest, res: Response) => {
     try {
-      const userId = req.user?.id;
-
-      if (!userId) {
-        return res.status(401).json({
-          success: false,
-          message: "Unauthorized, try to log in",
-        });
-      }
+      const userId = req.user!.id;
 
       const validation = updateProfileSchema.safeParse(req.body);
 
@@ -271,7 +265,6 @@ export class AuthController {
         })
         .where(eq(usersTable.id, userId));
 
-      // Get updated user
       const updatedUser = await db.query.usersTable.findFirst({
         where: eq(usersTable.id, userId),
       });
@@ -302,14 +295,7 @@ export class AuthController {
 
   changePassword = async (req: AuthRequest, res: Response) => {
     try {
-      const userId = req.user?.id;
-
-      if (!userId) {
-        return res.status(401).json({
-          success: false,
-          message: "Unauthorized, try to log in",
-        });
-      }
+      const userId = req.user!.id;
 
       const validation = changePasswordSchema.safeParse(req.body);
 
@@ -371,14 +357,7 @@ export class AuthController {
 
   updateProfileImage = async (req: AuthRequest, res: Response) => {
     try {
-      const userId = req.user?.id;
-
-      if (!userId) {
-        return res.status(401).json({
-          success: false,
-          message: "Unauthorized, try to log in",
-        });
-      }
+      const userId = req.user!.id;
 
       if (!req.file) {
         return res.status(400).json({
@@ -434,10 +413,39 @@ export class AuthController {
   };
 
   deleteUser = async (req: AuthRequest, res: Response) => {
-    return res.status(501).json({
-      success: false,
-      message: "Not implemented yet",
-    });
+    try {
+      const userId = req.user!.id;
+
+      const existingUser = await db.query.usersTable.findFirst({
+        where: and(eq(usersTable.id, userId), eq(usersTable.isDeleted, false)),
+      });
+
+      if (!existingUser) {
+        return res.status(404).json({
+          success: false,
+          message: "User not found",
+        });
+      }
+
+      await db
+        .update(usersTable)
+        .set({
+          isDeleted: true,
+        })
+        .where(eq(usersTable.id, userId));
+
+      return res.status(200).json({
+        success: true,
+        message: "Account deleted successfully",
+      });
+    } catch (error) {
+      console.error("Delete my account error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Failed to delete account",
+      });
+    }
   };
 }
 

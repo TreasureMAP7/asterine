@@ -1,5 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { db } from "../config/db";
+import { and, eq } from "drizzle-orm";
+import { usersTable } from "../config/schema";
 
 export interface AuthRequest extends Request {
   user?: {
@@ -10,7 +13,7 @@ export interface AuthRequest extends Request {
   };
 }
 
-export const authenticate = (
+export const authenticate = async (
   req: AuthRequest,
   res: Response,
   next: NextFunction,
@@ -29,12 +32,28 @@ export const authenticate = (
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as {
       id: number;
-      username: string;
-      role: string;
-      restaurantId: number | null;
     };
 
-    req.user = decoded;
+    const user = await db.query.usersTable.findFirst({
+      where: and(
+        eq(usersTable.id, decoded.id),
+        eq(usersTable.isDeleted, false),
+      ),
+    });
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "User not found, please log in or register",
+      });
+    }
+
+    req.user = {
+      id: user.id,
+      username: user.username,
+      role: user.role,
+      restaurantId: user.restaurantId,
+    };
 
     next();
   } catch (error) {

@@ -17,3 +17,17 @@ export const uploadSingleImage = multer({
     }
   },
 }).single("image");
+
+export const uploadSingleFile = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+  },
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype === "application/pdf") {
+      cb(null, true);
+    } else {
+      cb(new Error("PDF file only!"));
+    }
+  },
+}).single("file");

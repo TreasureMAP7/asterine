@@ -16,7 +16,6 @@ router.patch("/profile", AuthController.updateProfile);
 router.patch("/password", AuthController.changePassword);
 router.patch(
   "/profile/image",
-
   uploadSingleImage,
   AuthController.updateProfileImage,
 );

@@ -9,8 +9,12 @@ router.use(authenticate);
 
 router.post("/", OrderController.createOrder);
 router.get("/", OrderController.getOrders);
-router.get("/:orderId", OrderController.getOrderById);
+router.get("/statistics", isStaff, OrderController.getOrderStatistics)
 
+router.post("/:orderId/rating", OrderController.createRating)
+router.get("/:orderId", OrderController.getOrderById);
+router.delete("/:orderId", OrderController.cancelOrder);
 router.patch("/:orderId/status", isStaff, OrderController.updateOrderStatus);
+
 
 export default router;
