@@ -46,7 +46,7 @@ if (fs.existsSync(srcDir)) {
 
 const specs = swaggerJsdoc(options);
 
-const docsDir = path.resolve(process.cwd(), "src/docs");
+const docsDir = path.resolve(process.cwd(), "backend/src/docs");
 
 console.log("CWD:", process.cwd());
 console.log("Docs directory:", docsDir);
