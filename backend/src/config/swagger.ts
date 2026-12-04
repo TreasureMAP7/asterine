@@ -1,3 +1,4 @@
+import path from "path";
 import swaggerJsdoc from "swagger-jsdoc";
 
 const options: swaggerJsdoc.OAS3Options = {
@@ -28,7 +29,7 @@ const options: swaggerJsdoc.OAS3Options = {
       },
     },
   },
-  apis: ["./src/docs/**/*.ts"],
+  apis: ["src/docs/*.ts"],
 };
 
 const specs = swaggerJsdoc(options);
