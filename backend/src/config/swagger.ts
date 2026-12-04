@@ -10,6 +10,10 @@ const options: swaggerJsdoc.OAS3Options = {
     },
     servers: [
       {
+        url: "https://asterine.vercel.app/api/v1",
+        description: "Production Server",
+      },
+      {
         url: "http://localhost:5000/api/v1",
         description: "Development Server",
       },
