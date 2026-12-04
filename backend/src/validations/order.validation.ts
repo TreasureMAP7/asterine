@@ -73,7 +73,4 @@ export const createRatingSchema = z.object({
     .max(5, "Rating must be at most 5"),
 });
 
-export const getStatisticsSchema = z.object({
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
-});
+export const getStatisticsSchema = z.object({}).optional();

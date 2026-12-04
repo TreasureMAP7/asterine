@@ -7,20 +7,25 @@ import {
   updateApplicationStatusSchema,
 } from "../validations/application.validation";
 import { db } from "../config/db";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import {
   applicationsTable,
   restaurantsTable,
   usersTable,
 } from "../config/schema";
-import {
-  uploadFileToCloudinary,
-} from "../services/cloudinary.service";
+import { uploadFileToCloudinary } from "../services/cloudinary.service";
 
 export class ApplicationController {
   createEmployment = async (req: AuthRequest, res: Response) => {
     try {
       const userId = req.user!.id;
+
+      if (req.user!.restaurantId) {
+        return res.status(409).json({
+          success: false,
+          message: "You are already employed at a restaurant",
+        });
+      }
       const validation = createEmploymentSchema.safeParse(req.body);
 
       if (!validation.success) {
@@ -131,6 +136,15 @@ export class ApplicationController {
     try {
       const userId = req.user!.id;
       const restaurantId = req.user!.restaurantId;
+
+      if (req.user!.role === "owner") {
+        return res.status(403).json({
+          success: false,
+          message:
+            "Owner cannot resign",
+        });
+      }
+
       const validation = createResignationSchema.safeParse(req.body);
 
       if (!validation.success) {
@@ -237,6 +251,7 @@ export class ApplicationController {
 
       const applications = await db.query.applicationsTable.findMany({
         where: eq(applicationsTable.userId, userId),
+        orderBy: desc(applicationsTable.createdAt),
       });
 
       return res.status(200).json({
@@ -279,6 +294,7 @@ export class ApplicationController {
 
       const applications = await db.query.applicationsTable.findMany({
         where: eq(applicationsTable.restaurantId, restaurantId),
+        orderBy: desc(applicationsTable.createdAt),
       });
 
       return res.status(200).json({

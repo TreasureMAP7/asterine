@@ -35,7 +35,10 @@ export class AuthController {
       const { username, email, phone, password } = validation.data;
 
       const existingUser = await db.query.usersTable.findFirst({
-        where: or(eq(usersTable.email, email), eq(usersTable.phone, phone)),
+        where: and(
+          or(eq(usersTable.email, email), eq(usersTable.phone, phone)),
+            
+        ),
       });
 
       if (existingUser) {
@@ -139,7 +142,7 @@ export class AuthController {
           id: user.id,
           username: user.username,
           role: user.role,
-          restaurantId: user.restaurantId
+          restaurantId: user.restaurantId,
         },
         process.env.JWT_SECRET as string,
         {

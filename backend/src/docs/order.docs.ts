@@ -116,29 +116,14 @@
  * @swagger
  * /orders/statistics:
  *   get:
- *     summary: Get order statistics
- *     description: Get comprehensive order statistics for the user's restaurant. Requires staff or owner role.
+ *     summary: Get overall order statistics
+ *     description: Get comprehensive all-time order statistics for the user's restaurant (includes 7-day daily sales chart data). Requires staff or owner role.
  *     tags: [Order]
  *     security:
  *       - bearerAuth: []
- *     parameters:
- *       - in: query
- *         name: startDate
- *         schema:
- *           type: string
- *           format: date
- *         description: Start date filter (YYYY-MM-DD)
- *       - in: query
- *         name: endDate
- *         schema:
- *           type: string
- *           format: date
- *         description: End date filter (YYYY-MM-DD)
  *     responses:
  *       200:
- *         description: Statistics retrieved successfully (includes revenue, daily sales, best sellers, and rating stats)
- *       400:
- *         description: Validation failed
+ *         description: Statistics retrieved successfully
  *       403:
  *         description: Forbidden - Requires staff/owner role and restaurant ownership
  *       500:

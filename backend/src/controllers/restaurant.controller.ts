@@ -18,6 +18,17 @@ export class RestaurantController {
     try {
       const userId = req.user!.id;
 
+      const existingUser = await db.query.usersTable.findFirst({
+        where: eq(usersTable.id, userId),
+      });
+
+      if (existingUser?.restaurantId) {
+        return res.status(409).json({
+          success: false,
+          message: "You already own a restaurant",
+        });
+      }
+
       const validation = createRestaurantSchema.safeParse(req.body);
 
       if (!validation.success) {
@@ -32,9 +43,12 @@ export class RestaurantController {
         validation.data;
 
       const existingRestaurant = await db.query.restaurantsTable.findFirst({
-        where: or(
-          eq(restaurantsTable.email, email),
-          eq(restaurantsTable.phone, phone),
+        where: and(
+          or(
+            eq(restaurantsTable.email, email),
+            eq(restaurantsTable.phone, phone),
+          ),
+          eq(restaurantsTable.isDeleted, false),
         ),
       });
 

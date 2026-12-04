@@ -53,16 +53,6 @@ export class OrderController {
         }
       }
 
-      if (
-        context === "customer" &&
-        (customerName || customerPhone || customerEmail)
-      ) {
-        return res.status(400).json({
-          success: false,
-          message: "Customer info cannot be specified in customer context",
-        });
-      }
-
       if (orderType === "delivery" && !deliveryAddress) {
         return res.status(400).json({
           success: false,
@@ -672,30 +662,29 @@ export class OrderController {
         });
       }
 
-      const validation = getStatisticsSchema.safeParse(req.query);
+      const restaurant = await db.query.restaurantsTable.findFirst({
+        where: eq(restaurantsTable.id, userRestaurantId),
+      });
 
-      if (!validation.success) {
-        return res.status(400).json({
+      if (!restaurant) {
+        return res.status(404).json({
           success: false,
-          message: "Validation failed",
-          errors: validation.error.issues,
+          message: "Restaurant not found",
         });
       }
 
-      const { startDate, endDate } = validation.data;
-
-      const allOrdersWhere = [eq(ordersTable.restaurantId, userRestaurantId)];
-
-      if (startDate) {
-        allOrdersWhere.push(sql`${ordersTable.createdAt} >= ${startDate}`);
-      }
-
-      if (endDate) {
-        allOrdersWhere.push(sql`${ordersTable.createdAt} <= ${endDate}`);
-      }
+      const restaurantCreatedAt = new Date(restaurant.createdAt!);
+      const today = new Date();
+      const daysSinceCreation = Math.max(
+        1,
+        Math.ceil(
+          (today.getTime() - restaurantCreatedAt.getTime()) /
+            (1000 * 60 * 60 * 24),
+        ),
+      );
 
       const allOrders = await db.query.ordersTable.findMany({
-        where: and(...allOrdersWhere),
+        where: eq(ordersTable.restaurantId, userRestaurantId),
       });
 
       const pendingOrders = allOrders.filter(
@@ -766,30 +755,37 @@ export class OrderController {
           totalRevenue: String(p.totalRevenue),
         }));
 
-      const sevenDaysAgo = new Date();
-      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+      const daysToShow = Math.min(daysSinceCreation, 7);
+      const startDate = new Date(today);
+      startDate.setDate(startDate.getDate() - (daysToShow - 1));
+
+      startDate.setHours(0, 0, 0, 0); 
 
       const recentOrders = await db.query.ordersTable.findMany({
         where: and(
           eq(ordersTable.restaurantId, userRestaurantId),
           eq(ordersTable.status, "completed"),
-          sql`${ordersTable.createdAt} >= ${sevenDaysAgo}`,
+          sql`${ordersTable.createdAt} >= ${startDate}`,
         ),
       });
 
-      const today = new Date();
       const dailySales = [];
 
-      for (let i = 6; i >= 0; i--) {
+      for (let i = daysToShow - 1; i >= 0; i--) {
         const date = new Date(today);
         date.setDate(date.getDate() - i);
+        
+        const startOfDay = new Date(date);
+        startOfDay.setHours(0, 0, 0, 0);
+
+        const endOfDay = new Date(date);
+        endOfDay.setHours(23, 59, 59, 999);
+
         const dateStr = date.toISOString().split("T")[0];
 
         const dayOrders = recentOrders.filter((order) => {
-          const orderDate = new Date(order.createdAt!)
-            .toISOString()
-            .split("T")[0];
-          return orderDate === dateStr;
+          const orderDate = new Date(order.createdAt!);
+          return orderDate >= startOfDay && orderDate <= endOfDay;
         });
 
         const dayRevenue = dayOrders.reduce(
@@ -804,11 +800,8 @@ export class OrderController {
         });
       }
 
-      const last7DaysRevenue = dailySales.reduce(
-        (sum, day) => sum + parseFloat(day.revenue),
-        0,
-      );
-      const averageDailyRevenue = last7DaysRevenue / 7;
+      const averageDailyRevenue =
+        daysSinceCreation > 0 ? totalRevenue / daysSinceCreation : 0;
 
       const ratedOrders = completedOrders.filter((o) => o.rating !== null);
       const totalRatings = ratedOrders.length;

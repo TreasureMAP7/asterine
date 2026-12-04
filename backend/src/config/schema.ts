@@ -25,8 +25,8 @@ export const restaurantsTable = mysqlTable("restaurants", {
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   address: text("address").notNull(),
-  email: varchar("email", { length: 100 }).notNull().unique(),
-  phone: varchar("phone", { length: 20 }).notNull().unique(),
+  email: varchar("email", { length: 100 }).notNull(),
+  phone: varchar("phone", { length: 20 }).notNull(),
   deliveryFee: decimal("delivery_fee", { precision: 12, scale: 2 })
     .notNull()
     .default("0"),
@@ -43,8 +43,8 @@ export const usersTable = mysqlTable("users", {
     onDelete: "cascade",
   }),
   username: varchar("username", { length: 50 }).notNull(),
-  email: varchar("email", { length: 100 }).notNull().unique(),
-  phone: varchar("phone", { length: 20 }).notNull().unique(),
+  email: varchar("email", { length: 100 }).notNull(),
+  phone: varchar("phone", { length: 20 }).notNull(),
   password: varchar("password", { length: 255 }).notNull(),
   role: mysqlEnum("role", userRoles).notNull().default("user"),
   imageUrl: text("image_url"),

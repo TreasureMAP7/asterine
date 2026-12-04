@@ -82,7 +82,7 @@
  *       401:
  *         description: Unauthorized
  *       403:
- *         description: Forbidden - Only staff can resign
+ *         description: Forbidden - Only staff can resign, owner cannot resign
  *       409:
  *         description: You already have a pending resignation request
  *       500:

@@ -5,7 +5,7 @@ const options: swaggerJsdoc.OAS3Options = {
     openapi: "3.0.3",
     info: {
       title: "Asterine API",
-      version: "0.4.0",
+      version: "0.4.1",
       description: "API documentation for Asterine",
     },
     servers: [
