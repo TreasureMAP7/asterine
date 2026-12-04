@@ -1,4 +1,4 @@
-import swaggerJsdoc from "swagger-jsdoc";
+import swaggerJsdoc, { type OAS3Options } from "swagger-jsdoc";
 
 const options: swaggerJsdoc.OAS3Options = {
   definition: {
@@ -9,6 +9,10 @@ const options: swaggerJsdoc.OAS3Options = {
       description: "API documentation for Asterine",
     },
     servers: [
+      {
+        url: "https://asterine.vercel.app/api/v1",
+        description: "Production Server",
+      },
       {
         url: "http://localhost:5000/api/v1",
         description: "Development Server",
@@ -24,7 +28,7 @@ const options: swaggerJsdoc.OAS3Options = {
       },
     },
   },
-  apis: ["./src/docs/**/*.ts"],
+  apis: ["backend/src/docs/*.ts"],
 };
 
 const specs = swaggerJsdoc(options);
