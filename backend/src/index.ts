@@ -9,7 +9,6 @@ import applicationRouter from "./routes/application.route";
 import specs from "./config/swagger";
 
 const app = express();
-const port = 5000;
 
 app.use(express.json());
 
@@ -66,6 +65,4 @@ app.get("/", (req, res) => {
 `);
 });
 
-app.listen(port, () => {
-  console.log(`Open on http://localhost:${port}`);
-});
+export default app
