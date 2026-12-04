@@ -34,6 +34,16 @@ const options: swaggerJsdoc.OAS3Options = {
   apis: ["src/docs/*.ts"],
 };
 
+console.log("ROOT FILES:", fs.readdirSync(process.cwd()));
+
+const srcDir = path.resolve(process.cwd(), "src");
+
+console.log("SRC EXISTS:", fs.existsSync(srcDir));
+
+if (fs.existsSync(srcDir)) {
+  console.log("SRC FILES:", fs.readdirSync(srcDir));
+} 
+
 const specs = swaggerJsdoc(options);
 
 const docsDir = path.resolve(process.cwd(), "src/docs");
