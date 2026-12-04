@@ -31,7 +31,7 @@ const options: swaggerJsdoc.OAS3Options = {
       },
     },
   },
-  apis: ["src/docs/*.ts"],
+  apis: ["backend/src/docs/*.ts"],
 };
 
 console.log("ROOT FILES:", fs.readdirSync(process.cwd()));
