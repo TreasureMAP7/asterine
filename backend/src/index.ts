@@ -48,7 +48,8 @@ app.get("/api-docs", (req, res) => {
                 SwaggerUIBundle.presets.apis,
                 SwaggerUIStandalonePreset
               ],
-              layout: "StandaloneLayout"
+              layout: "StandaloneLayout",
+              validatorUrl: null
             });
           };
         </script>

@@ -1,7 +1,4 @@
 import swaggerJsdoc, { type OAS3Options } from "swagger-jsdoc";
-import OpenAPIV3 from "openapi-types";
-import fs from "fs";
-import path from "path";
 
 const options: swaggerJsdoc.OAS3Options = {
   definition: {
@@ -34,28 +31,6 @@ const options: swaggerJsdoc.OAS3Options = {
   apis: ["backend/src/docs/*.ts"],
 };
 
-console.log("ROOT FILES:", fs.readdirSync(process.cwd()));
-
-const srcDir = path.resolve(process.cwd(), "src");
-
-console.log("SRC EXISTS:", fs.existsSync(srcDir));
-
-if (fs.existsSync(srcDir)) {
-  console.log("SRC FILES:", fs.readdirSync(srcDir));
-} 
-
 const specs = swaggerJsdoc(options);
-
-const docsDir = path.resolve(process.cwd(), "backend/src/docs");
-
-console.log("CWD:", process.cwd());
-console.log("Docs directory:", docsDir);
-console.log("Docs exists:", fs.existsSync(docsDir));
-
-if (fs.existsSync(docsDir)) {
-  console.log("Docs files:", fs.readdirSync(docsDir));
-}
-
-console.log("Swagger paths:", JSON.stringify(specs, null, 2));
 
 export default specs;
