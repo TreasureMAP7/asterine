@@ -22,7 +22,11 @@ app.use("/api/v1/applications", applicationRouter);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(specs));
 
 app.get("/", (req, res) => {
-  res.send("Welcome to MCSME App!!");
+  res.send(`
+  Welcome to MCSME App,
+  visit <a href="/api-docs">API Documentation</a>
+  to get started.
+`);
 });
 
 app.listen(port, () => {
