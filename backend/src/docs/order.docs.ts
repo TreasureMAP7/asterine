@@ -103,6 +103,11 @@
  *           enum: [customer, business]
  *           default: customer
  *         description: The scope of orders to retrieve
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search orders by customer name, phone, email, or note
  *     responses:
  *       200:
  *         description: Orders retrieved successfully

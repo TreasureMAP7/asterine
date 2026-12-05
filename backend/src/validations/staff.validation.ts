@@ -13,3 +13,7 @@ export const restaurantIdSchema = z.object({
     .int("Restaurant ID must be an integer")
     .positive("Restaurant ID must be a positive number"),
 });
+
+export const searchQuerySchema = z.object({
+  search: z.string().optional(),
+});

@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { AuthRequest } from "../middlewares/auth.middleware";
 import { ordersTable, restaurantsTable, usersTable } from "../config/schema";
 import { db } from "../config/db";
-import { and, desc, eq, isNotNull, or } from "drizzle-orm";
+import { and, desc, eq, isNotNull, like, or } from "drizzle-orm";
 import {
   deleteFromCloudinary,
   uploadToCloudinary,
@@ -131,8 +131,22 @@ export class RestaurantController {
 
   getRestaurants = async (req: Request, res: Response) => {
     try {
+      const { search } = req.query;
+
+      const whereConditions = [eq(restaurantsTable.isDeleted, false)];
+
+      if (search && typeof search === "string") {
+        whereConditions.push(
+          or(
+            like(restaurantsTable.name, `%${search}%`),
+            like(restaurantsTable.description, `%${search}%`),
+            like(restaurantsTable.address, `%${search}%`),
+          )!,
+        );
+      }
+
       const restaurants = await db.query.restaurantsTable.findMany({
-        where: eq(restaurantsTable.isDeleted, false),
+        where: and(...whereConditions),
         orderBy: desc(restaurantsTable.createdAt),
       });
 

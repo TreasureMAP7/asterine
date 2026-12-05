@@ -94,10 +94,22 @@
  * /applications/me:
  *   get:
  *     summary: Get my applications
- *     description: Get all applications (employment and resignation) submitted by the current user
+ *     description: Get all applications submitted by the current user
  *     tags: [Application]
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [pending, approved, rejected]
+ *         description: Filter by application status (optional)
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search applications by message or file name
  *     responses:
  *       200:
  *         description: Applications retrieved successfully
@@ -112,10 +124,22 @@
  * /applications:
  *   get:
  *     summary: Get all applications for my restaurant
- *     description: Get all employment and resignation applications for the restaurant owned by the current user. Only accessible by restaurant owners.
+ *     description: Get all applications for the restaurant owned by the current user
  *     tags: [Application]
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [pending, approved, rejected]
+ *         description: Filter by application status (optional)
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search applications by message or file name
  *     responses:
  *       200:
  *         description: Applications retrieved successfully

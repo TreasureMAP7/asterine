@@ -5,7 +5,7 @@ import {
   staffIdSchema,
 } from "../validations/staff.validation";
 import { db } from "../config/db";
-import { and, eq } from "drizzle-orm";
+import { and, eq, like, or } from "drizzle-orm";
 import { usersTable } from "../config/schema";
 
 export class StaffController {
@@ -19,13 +19,27 @@ export class StaffController {
           message: "You do not own any restaurant",
         });
       }
+      
+      const { search } = req.query;
+
+      const whereConditions = [
+        eq(usersTable.restaurantId, restaurantId),
+        eq(usersTable.role, "staff"),
+        eq(usersTable.isDeleted, false),
+      ];
+
+      if (search && typeof search === "string") {
+        whereConditions.push(
+          or(
+            like(usersTable.username, `%${search}%`),
+            like(usersTable.email, `%${search}%`),
+            like(usersTable.phone, `%${search}%`),
+          )!,
+        );
+      }
 
       const staffs = await db.query.usersTable.findMany({
-        where: and(
-          eq(usersTable.restaurantId, restaurantId),
-          eq(usersTable.role, "staff"),
-          eq(usersTable.isDeleted, false),
-        ),
+        where: and(...whereConditions),
       });
 
       return res.status(200).json({

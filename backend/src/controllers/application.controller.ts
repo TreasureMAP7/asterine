@@ -7,7 +7,7 @@ import {
   updateApplicationStatusSchema,
 } from "../validations/application.validation";
 import { db } from "../config/db";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, like, or } from "drizzle-orm";
 import {
   applicationsTable,
   restaurantsTable,
@@ -140,8 +140,7 @@ export class ApplicationController {
       if (req.user!.role === "owner") {
         return res.status(403).json({
           success: false,
-          message:
-            "Owner cannot resign",
+          message: "Owner cannot resign",
         });
       }
 
@@ -248,9 +247,30 @@ export class ApplicationController {
   getMyApplications = async (req: AuthRequest, res: Response) => {
     try {
       const userId = req.user!.id;
+      const status = req.query.status as
+        | "approved"
+        | "pending"
+        | "rejected"
+        | undefined;
+      const { search } = req.query;
+
+      const whereConditions = [eq(applicationsTable.userId, userId)];
+
+      if (status && ["pending", "approved", "rejected"].includes(status)) {
+        whereConditions.push(eq(applicationsTable.status, status));
+      }
+
+      if (search && typeof search === "string") {
+        whereConditions.push(
+          or(
+            like(applicationsTable.message, `%${search}%`),
+            like(applicationsTable.fileName, `%${search}%`),
+          )!,
+        );
+      }
 
       const applications = await db.query.applicationsTable.findMany({
-        where: eq(applicationsTable.userId, userId),
+        where: and(...whereConditions),
         orderBy: desc(applicationsTable.createdAt),
       });
 
@@ -292,8 +312,32 @@ export class ApplicationController {
         });
       }
 
+      const status = req.query.status as
+        | "approved"
+        | "pending"
+        | "rejected"
+        | undefined;
+      const { search } = req.query;
+
+      const whereConditions = [
+        eq(applicationsTable.restaurantId, restaurantId),
+      ];
+
+      if (status && ["pending", "approved", "rejected"].includes(status)) {
+        whereConditions.push(eq(applicationsTable.status, status));
+      }
+
+      if (search && typeof search === "string") {
+        whereConditions.push(
+          or(
+            like(applicationsTable.message, `%${search}%`),
+            like(applicationsTable.fileName, `%${search}%`),
+          )!,
+        );
+      }
+
       const applications = await db.query.applicationsTable.findMany({
-        where: eq(applicationsTable.restaurantId, restaurantId),
+        where: and(...whereConditions),
         orderBy: desc(applicationsTable.createdAt),
       });
 

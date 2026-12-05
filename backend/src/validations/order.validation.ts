@@ -74,3 +74,7 @@ export const createRatingSchema = z.object({
 });
 
 export const getStatisticsSchema = z.object({}).optional();
+
+export const searchQuerySchema = z.object({
+  search: z.string().optional(),
+});

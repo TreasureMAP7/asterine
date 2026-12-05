@@ -14,6 +14,12 @@
  *     tags: [Staff]
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search staff by name, email, or phone number
  *     responses:
  *       200:
  *         description: Staff retrieved successfully

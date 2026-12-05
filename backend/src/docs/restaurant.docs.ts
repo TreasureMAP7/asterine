@@ -11,6 +11,12 @@
  *   get:
  *     summary: Get all active restaurants
  *     tags: [Restaurant]
+ *     parameters:
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search restaurants by name, description, or address
  *     responses:
  *       200:
  *         description: List of restaurants retrieved successfully

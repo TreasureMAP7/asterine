@@ -31,3 +31,7 @@ export const updateApplicationStatusSchema = z.object({
     error: "Status must be either 'approved' or 'rejected'",
   }),
 });
+
+export const searchQuerySchema = z.object({
+  search: z.string().optional(),
+});

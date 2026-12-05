@@ -19,6 +19,11 @@
  *         schema:
  *           type: integer
  *         description: The ID of the restaurant
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search products by name or description
  *     responses:
  *       200:
  *         description: Products retrieved successfully

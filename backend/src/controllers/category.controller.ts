@@ -7,7 +7,7 @@ import {
   updateCategorySchema,
 } from "../validations/category.validation";
 import { db } from "../config/db";
-import { and, eq } from "drizzle-orm";
+import { and, eq, like, or } from "drizzle-orm";
 import { categoriesTable, restaurantsTable } from "../config/schema";
 
 export class CategoryController {
@@ -112,6 +112,7 @@ export class CategoryController {
       }
 
       const { restaurantId } = params.data;
+      const { search } = req.query;
 
       const restaurant = await db.query.restaurantsTable.findFirst({
         where: and(
@@ -127,11 +128,22 @@ export class CategoryController {
         });
       }
 
+      const whereConditions = [
+        eq(categoriesTable.restaurantId, restaurantId),
+        eq(categoriesTable.isDeleted, false),
+      ];
+
+      if (search && typeof search === "string") {
+        whereConditions.push(
+          or(
+            like(categoriesTable.name, `%${search}%`),
+            like(categoriesTable.description, `%${search}%`),
+          )!,
+        );
+      }
+
       const categories = await db.query.categoriesTable.findMany({
-        where: and(
-          eq(categoriesTable.restaurantId, restaurantId),
-          eq(categoriesTable.isDeleted, false),
-        ),
+        where: and(...whereConditions),
       });
 
       return res.status(200).json({

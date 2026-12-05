@@ -8,7 +8,7 @@ import {
   updateOrderStatusSchema,
 } from "../validations/order.validation";
 import { db } from "../config/db";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, like, or, sql } from "drizzle-orm";
 import {
   orderItemsTable,
   ordersTable,
@@ -258,8 +258,9 @@ export class OrderController {
     try {
       const scope = req.query.scope === "business" ? "business" : "customer";
       const { id: userId, role, restaurantId: userRestaurantId } = req.user!;
+      const { search } = req.query;
 
-      let orders;
+      let whereConditions: any[] = [];
 
       if (scope === "business") {
         if (!userRestaurantId) {
@@ -268,15 +269,25 @@ export class OrderController {
             message: "You do not own or work in any restaurant",
           });
         }
-
-        orders = await db.query.ordersTable.findMany({
-          where: eq(ordersTable.restaurantId, userRestaurantId),
-        });
+        whereConditions.push(eq(ordersTable.restaurantId, userRestaurantId));
       } else {
-        orders = await db.query.ordersTable.findMany({
-          where: eq(ordersTable.customerId, userId),
-        });
+        whereConditions.push(eq(ordersTable.customerId, userId));
       }
+
+      if (search && typeof search === "string") {
+        whereConditions.push(
+          or(
+            like(ordersTable.customerName, `%${search}%`),
+            like(ordersTable.customerPhone, `%${search}%`),
+            like(ordersTable.customerEmail, `%${search}%`),
+            like(ordersTable.note, `%${search}%`),
+          )!,
+        );
+      }
+
+      const orders = await db.query.ordersTable.findMany({
+        where: and(...whereConditions),
+      });
 
       return res.status(200).json({
         success: true,
@@ -759,7 +770,7 @@ export class OrderController {
       const startDate = new Date(today);
       startDate.setDate(startDate.getDate() - (daysToShow - 1));
 
-      startDate.setHours(0, 0, 0, 0); 
+      startDate.setHours(0, 0, 0, 0);
 
       const recentOrders = await db.query.ordersTable.findMany({
         where: and(
@@ -774,7 +785,7 @@ export class OrderController {
       for (let i = daysToShow - 1; i >= 0; i--) {
         const date = new Date(today);
         date.setDate(date.getDate() - i);
-        
+
         const startOfDay = new Date(date);
         startOfDay.setHours(0, 0, 0, 0);
 

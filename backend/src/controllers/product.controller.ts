@@ -7,7 +7,7 @@ import {
   updateProductSchema,
 } from "../validations/product.validation";
 import { db } from "../config/db";
-import { and, eq } from "drizzle-orm";
+import { and, eq, like, or } from "drizzle-orm";
 import {
   categoriesTable,
   productsTable,
@@ -139,6 +139,7 @@ export class ProductController {
       }
 
       const { restaurantId } = params.data;
+      const { search } = req.query;
 
       const restaurant = await db.query.restaurantsTable.findFirst({
         where: and(
@@ -154,11 +155,22 @@ export class ProductController {
         });
       }
 
+      const whereConditions = [
+        eq(productsTable.restaurantId, restaurantId),
+        eq(productsTable.isDeleted, false),
+      ];
+
+      if (search && typeof search === "string") {
+        whereConditions.push(
+          or(
+            like(productsTable.name, `%${search}%`),
+            like(productsTable.description, `%${search}%`),
+          )!,
+        );
+      }
+
       const products = await db.query.productsTable.findMany({
-        where: and(
-          eq(productsTable.restaurantId, restaurantId),
-          eq(productsTable.isDeleted, false),
-        ),
+        where: and(...whereConditions),
       });
 
       return res.status(200).json({
