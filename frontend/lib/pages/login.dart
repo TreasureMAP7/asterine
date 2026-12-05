@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:frontend/config/mode.dart';
 import 'package:frontend/pages/register.dart';
+import 'package:frontend/services/api.dart';
 import 'package:frontend/services/auth.dart';
 import 'package:frontend/widget/auth_gate.dart';
 
@@ -36,6 +37,35 @@ class _LoginPageState extends State<LoginPage> {
       if (!mounted) return;
 
       if (response['success'] == true) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => AuthGate()),
+          (route) => false,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally {
+      if (mounted) {
+        setState(() => loading = false);
+      }
+    }
+  }
+
+  Future<void> testConnection() async {
+    if (!_login.currentState!.validate()) return;
+
+    setState(() => loading = true);
+
+    try {
+      final response = await ApiService.get("/");
+
+      if (!mounted) return;
+
+      if (response != null) {
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(builder: (_) => AuthGate()),
@@ -167,7 +197,7 @@ class _LoginPageState extends State<LoginPage> {
                             : AppColor.customerMain,
                         minimumSize: Size(MediaQuery.sizeOf(context).width, 50),
                       ),
-                      onPressed: loading ? null : login,
+                      onPressed: loading ? null : testConnection,
                       child: loading
                           ? CircularProgressIndicator()
                           : Text(

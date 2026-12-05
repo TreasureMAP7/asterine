@@ -7,8 +7,17 @@ import restaurantRouter from "./routes/restaurant.route";
 import staffRouter from "./routes/staff.route";
 import applicationRouter from "./routes/application.route";
 import specs from "./config/swagger";
+import cors from "cors";
 
 const app = express();
+
+app.use(
+  cors({
+    origin: true,
+    methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 
 app.use(express.json());
 
@@ -66,4 +75,4 @@ app.get("/", (req, res) => {
 `);
 });
 
-export default app
+export default app;
