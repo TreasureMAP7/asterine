@@ -69,7 +69,16 @@ class ApiService {
       return body;
     }
 
-    final message = body is Map ? body['message'] : null;
+    final message = body is Map
+        ? body['message'] == 'Validation failed'
+              ? (body['errors'] as List)
+                    .map(
+                      (error) =>
+                          '${(error['path'] as List).join('.').toUpperCase()}: ${error['message']}',
+                    )
+                    .join('\n')
+              : body['message']?.toString()
+        : null;
 
     throw Exception(message ?? 'Unexpected Error (${response.statusCode})');
   }

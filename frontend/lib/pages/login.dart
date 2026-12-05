@@ -46,8 +46,14 @@ class _LoginPageState extends State<LoginPage> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.toString())));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e.toString().replaceFirst('Exception: ', ''),
+            softWrap: true,
+          ),
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() => loading = false);
@@ -197,7 +203,7 @@ class _LoginPageState extends State<LoginPage> {
                             : AppColor.customerMain,
                         minimumSize: Size(MediaQuery.sizeOf(context).width, 50),
                       ),
-                      onPressed: loading ? null : testConnection,
+                      onPressed: loading ? null : login,
                       child: loading
                           ? CircularProgressIndicator()
                           : Text(
