@@ -459,7 +459,6 @@ export class OrderController {
         });
       }
 
-      // Validasi transisi status
       const validTransitions: Record<string, string[]> = {
         pending: ["preparing"],
         preparing: ["completed"],

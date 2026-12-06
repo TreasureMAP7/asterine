@@ -180,7 +180,7 @@ export class ProductController {
           price: productsTable.price,
           stock: productsTable.stock,
           imageUrl: productsTable.imageUrl,
-          categoryName: categoriesTable.name,
+          categoryName: categoriesTable.name || null,
         })
         .from(productsTable)
         .leftJoin(
