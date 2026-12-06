@@ -10,7 +10,7 @@
  * /restaurants/{restaurantId}/products:
  *   get:
  *     summary: Get all products for a restaurant
- *     description: Get all active products for the specified restaurant. Public endpoint.
+ *     description: Get all active products for the specified restaurant. Supports searching by product name, description, or category name.
  *     tags: [Product]
  *     parameters:
  *       - in: path
@@ -23,7 +23,7 @@
  *         name: search
  *         schema:
  *           type: string
- *         description: Search products by name or description
+ *         description: Search products by name, description, or category name
  *     responses:
  *       200:
  *         description: Products retrieved successfully

@@ -7,7 +7,7 @@ import {
   updateProductSchema,
 } from "../validations/product.validation";
 import { db } from "../config/db";
-import { and, eq, like, or } from "drizzle-orm";
+import { and, desc, eq, like, or } from "drizzle-orm";
 import {
   categoriesTable,
   productsTable,
@@ -139,7 +139,7 @@ export class ProductController {
       }
 
       const { restaurantId } = params.data;
-      const { search } = req.query;
+      const search = (req.query.search as string) || "";
 
       const restaurant = await db.query.restaurantsTable.findFirst({
         where: and(
@@ -155,9 +155,10 @@ export class ProductController {
         });
       }
 
-      const whereConditions = [
+      const whereConditions: any[] = [
         eq(productsTable.restaurantId, restaurantId),
         eq(productsTable.isDeleted, false),
+        eq(categoriesTable.isDeleted, false),
       ];
 
       if (search && typeof search === "string") {
@@ -169,9 +170,25 @@ export class ProductController {
         );
       }
 
-      const products = await db.query.productsTable.findMany({
-        where: and(...whereConditions),
-      });
+      const products = await db
+        .select({
+          id: productsTable.id,
+          categoryId: productsTable.categoryId,
+          restaurantId: productsTable.restaurantId,
+          name: productsTable.name,
+          description: productsTable.description,
+          price: productsTable.price,
+          stock: productsTable.stock,
+          imageUrl: productsTable.imageUrl,
+          categoryName: categoriesTable.name,
+        })
+        .from(productsTable)
+        .leftJoin(
+          categoriesTable,
+          eq(productsTable.categoryId, categoriesTable.id),
+        )
+        .where(and(...whereConditions))
+        .orderBy(desc(productsTable.createdAt));
 
       return res.status(200).json({
         success: true,
@@ -186,6 +203,7 @@ export class ProductController {
             price: p.price,
             stock: p.stock,
             imageUrl: p.imageUrl,
+            categoryName: p.categoryName || "none",
           })),
         },
       });
