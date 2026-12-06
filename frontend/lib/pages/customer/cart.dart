@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/services/auth.dart';
 import 'package:frontend/services/cart_services.dart';
+import 'package:frontend/services/order.dart';
 
 class CustomerCartPage extends StatefulWidget {
   final Map<String, dynamic> restaurant;
@@ -11,14 +13,10 @@ class CustomerCartPage extends StatefulWidget {
 
 class _CustomerCartPageState extends State<CustomerCartPage> {
   final CartService _cart = CartService();
+  bool _isCheckingOut = false;
 
   @override
   Widget build(BuildContext context) {
-    final deliveryFee = double.parse(
-      widget.restaurant['deliveryFee'].toString(),
-    );
-    final grandTotal = _cart.total + deliveryFee;
-
     return Scaffold(
       appBar: AppBar(title: const Text("Shopping Cart")),
       body: ValueListenableBuilder(
@@ -54,24 +52,18 @@ class _CustomerCartPageState extends State<CustomerCartPage> {
                         children: [
                           IconButton(
                             icon: const Icon(Icons.remove_circle_outline),
-                            onPressed: () {
-                              _cart.updateQuantity(
-                                item.product['id'],
-                                item.quantity - 1,
-                              );
-                              setState(() {});
-                            },
+                            onPressed: () => _cart.updateQuantity(
+                              item.product['id'],
+                              item.quantity - 1,
+                            ),
                           ),
                           Text("${item.quantity}"),
                           IconButton(
                             icon: const Icon(Icons.add_circle_outline),
-                            onPressed: () {
-                              _cart.updateQuantity(
-                                item.product['id'],
-                                item.quantity + 1,
-                              );
-                              setState(() {});
-                            },
+                            onPressed: () => _cart.updateQuantity(
+                              item.product['id'],
+                              item.quantity + 1,
+                            ),
                           ),
                         ],
                       ),
@@ -137,28 +129,26 @@ class _CustomerCartPageState extends State<CustomerCartPage> {
                           backgroundColor: Colors.green,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
-                        onPressed: () {
-                          // TODO: Replace with API call: ApiService.post('/orders', {
-                          //   context: "customer",
-                          //   restaurantId: widget.restaurant['id'],
-                          //   orderType: "delivery", // or pickup/walk_in
-                          //   items: _cart.items.map((e) => {"productId": e.product['id'], "quantity": e.quantity}).toList(),
-                          //   deliveryAddress: "User's saved address"
-                          // })
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                "Order placed successfully! (Dummy Mode)",
+                        // ✅ CHANGED: Handle loading state
+                        onPressed: _isCheckingOut
+                            ? null
+                            : () => _checkout(currentTotal, deliveryFee),
+                        child: _isCheckingOut
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                "Checkout Now",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                ),
                               ),
-                            ),
-                          );
-                          _cart.clear();
-                          Navigator.popUntil(context, (route) => route.isFirst);
-                        },
-                        child: const Text(
-                          "Checkout Now",
-                          style: TextStyle(color: Colors.white, fontSize: 16),
-                        ),
                       ),
                     ),
                   ],
@@ -169,5 +159,62 @@ class _CustomerCartPageState extends State<CustomerCartPage> {
         },
       ),
     );
+  }
+
+  Future<void> _checkout(double subtotal, double deliveryFee) async {
+    setState(() => _isCheckingOut = true);
+
+    try {
+      final userData = await AuthService.getMe();
+      final user = userData['data']['user'] ?? userData['user'] ?? {};
+
+      final orderPayload = {
+        'context': 'customer',
+        'restaurantId': widget.restaurant['id'],
+        'orderType': 'delivery',
+
+        'items': _cart.items
+            .map(
+              (e) => {
+                'productId': e.product['id'],
+                'quantity': e.quantity,
+                'note': 'Server with the best quality', // TODO: NOTE
+              },
+            )
+            .toList(),
+
+        'customerName': user['username'] ?? 'Customer Name',
+        'customerPhone': user['phone'] ?? '081234567890',
+        'customerEmail': user['email'] ?? 'customer@example.com',
+
+        // TODO: DELIVERY ADDRESS AND NOTE
+        'deliveryAddress': 'Jl. Sudirman No. 10, Jakarta (Hardcoded for now)',
+        'note': 'Please ring the doorbell (Hardcoded for now)',
+      };
+
+      await OrderService.createOrder(orderPayload);
+
+      if (!mounted) return;
+
+      _cart.clear();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Order placed successfully!"),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      Navigator.popUntil(context, (route) => route.isFirst);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isCheckingOut = false);
+    }
   }
 }

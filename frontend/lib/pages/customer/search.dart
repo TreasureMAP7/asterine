@@ -1,6 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:frontend/config/dummy.dart';
 import 'package:frontend/pages/customer/restaurant.dart';
+import 'package:frontend/services/restaurant.dart';
 import 'package:frontend/widget/restaurant_tile.dart';
 
 class CustomerSearchPage extends StatefulWidget {
@@ -13,24 +15,55 @@ class CustomerSearchPage extends StatefulWidget {
 
 class _CustomerSearchPageState extends State<CustomerSearchPage> {
   final TextEditingController _controller = TextEditingController();
-  // TODO: Replace with actual API state management
-  List<Map<String, dynamic>> _filteredRestaurants = DummyData.restaurants;
+  List<Map<String, dynamic>> _restaurants = [];
+  bool _isLoading = false;
+  String? _error;
+  Timer? _debounce;
 
-  void _filter(String query) {
+  @override
+  void initState() {
+    super.initState();
+    _loadRestaurants();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadRestaurants({String? search}) async {
     setState(() {
-      if (query.isEmpty) {
-        _filteredRestaurants = DummyData.restaurants;
-      } else {
-        _filteredRestaurants = DummyData.restaurants
-            .where(
-              (resto) =>
-                  resto['name'].toLowerCase().contains(query.toLowerCase()) ||
-                  resto['address'].toLowerCase().contains(query.toLowerCase()),
-            )
-            .toList();
-      }
+      _isLoading = true;
+      _error = null;
     });
-    // TODO: Replace local filtering with API call: ApiService.get('/restaurants?search=$query')
+    try {
+      final response = (search != null && search.isNotEmpty)
+          ? await RestaurantService.getRestaurantByQuery(search)
+          : await RestaurantService.getRestaurants();
+
+      if (!mounted) return;
+      setState(() {
+        _restaurants = List<Map<String, dynamic>>.from(
+          response['data']['restaurants'],
+        );
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString().replaceFirst('Exception: ', '');
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _onSearchChanged(String query) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      _loadRestaurants(search: query);
+    });
   }
 
   @override
@@ -45,31 +78,63 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
             decoration: InputDecoration(
               hintText: "Search restaurants or address...",
               prefixIcon: const Icon(Icons.search),
+              suffixIcon: _isLoading
+                  ? const Padding(
+                      padding: EdgeInsets.all(12.0),
+                      child: SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    )
+                  : (_controller.text.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              _controller.clear();
+                              _loadRestaurants();
+                            },
+                          )
+                        : null),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
+              filled: true,
+              fillColor: Colors.grey.shade100,
             ),
-            onChanged: _filter,
+            onChanged: _onSearchChanged,
           ),
         ),
         Expanded(
-          child: ListView.builder(
-            itemCount: _filteredRestaurants.length,
-            itemBuilder: (context, index) {
-              final restaurant = _filteredRestaurants[index];
-              return RestaurantCard(
-                restaurant: restaurant,
-                compact: false,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        CustomerRestaurantPage(restaurantId: restaurant['id']),
+          child: _isLoading && _restaurants.isEmpty
+              ? const Center(child: CircularProgressIndicator())
+              : _error != null
+              ? Center(
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(color: Colors.red),
                   ),
+                )
+              : _restaurants.isEmpty
+              ? const Center(child: Text("No restaurants found"))
+              : ListView.builder(
+                  itemCount: _restaurants.length,
+                  itemBuilder: (context, index) {
+                    final restaurant = _restaurants[index];
+                    return RestaurantCard(
+                      restaurant: restaurant,
+                      compact: true,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => CustomerRestaurantPage(
+                            restaurantId: restaurant['id'],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
-              );
-            },
-          ),
         ),
       ],
     );

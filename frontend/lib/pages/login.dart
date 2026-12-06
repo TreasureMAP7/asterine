@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:frontend/config/mode.dart';
 import 'package:frontend/pages/register.dart';
-import 'package:frontend/services/api.dart';
 import 'package:frontend/services/auth.dart';
 import 'package:frontend/widget/auth_gate.dart';
 

@@ -8,7 +8,6 @@ import 'package:frontend/pages/customer/profile.dart';
 import 'package:frontend/pages/customer/search.dart';
 import 'package:frontend/pages/welcome.dart';
 import 'package:frontend/services/auth.dart';
-import 'package:frontend/widget/auth_gate.dart';
 
 class CustomerMainPage extends StatefulWidget {
   const new({super.key});

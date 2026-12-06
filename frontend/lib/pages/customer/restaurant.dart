@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/config/dummy.dart';
 import 'package:frontend/config/theme.dart';
 import 'package:frontend/pages/customer/cart.dart';
 import 'package:frontend/services/cart_services.dart';
+import 'package:frontend/services/product.dart';
+import 'package:frontend/services/restaurant.dart';
 
 class CustomerRestaurantPage extends StatefulWidget {
   final int restaurantId;
@@ -13,23 +14,80 @@ class CustomerRestaurantPage extends StatefulWidget {
 }
 
 class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
-  late List<Map<String, dynamic>> _products;
-  late Map<String, dynamic> _restaurant;
+  Map<String, dynamic>? _restaurant;
+  List<Map<String, dynamic>> _products = [];
+  bool _isLoading = true;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _restaurant = DummyData.restaurants.firstWhere(
-      (r) => r['id'] == widget.restaurantId,
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    try {
+      final restoRes = await RestaurantService.getRestaurantById(
+        widget.restaurantId,
+      );
+      final prodRes = await ProductService.getProducts(widget.restaurantId);
+
+      if (!mounted) return;
+      setState(() {
+        _restaurant = restoRes['data']['restaurant'];
+        _products = List<Map<String, dynamic>>.from(
+          prodRes['data']['products'],
+        );
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString().replaceFirst('Exception: ', '');
+        _isLoading = false;
+      });
+    }
+  }
+
+  String _formatCurrency(dynamic value) {
+    final amount = int.tryParse(value.toString()) ?? 0;
+    return amount.toString().replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]}.',
     );
-    // TODO: Replace with API call: ApiService.get('/restaurants/${widget.restaurantId}/products')
-    _products = DummyData.products
-        .where((p) => p['restaurantId'] == widget.restaurantId)
-        .toList();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading)
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (_error != null || _restaurant == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                _error ?? "Restaurant not found",
+                style: const TextStyle(color: Colors.red),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: _loadData,
+                icon: const Icon(Icons.refresh),
+                label: const Text("Retry"),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
@@ -82,7 +140,7 @@ class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
               pinned: true,
               flexibleSpace: FlexibleSpaceBar(
                 background: Image.network(
-                  _restaurant['imageUrl'],
+                  _restaurant!['imageUrl'] ?? '',
                   fit: BoxFit.cover,
                 ),
               ),
@@ -94,7 +152,7 @@ class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _restaurant['name'],
+                      _restaurant!['name'],
                       style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
@@ -102,7 +160,7 @@ class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      _restaurant['description'],
+                      _restaurant!['description'],
                       style: TextStyle(color: Colors.grey.shade600),
                     ),
                     const Divider(height: 32),
@@ -141,7 +199,7 @@ class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
                             top: Radius.circular(12),
                           ),
                           child: Image.network(
-                            product['imageUrl'],
+                            product['imageUrl'] ?? '',
                             height: 120,
                             width: double.infinity,
                             fit: BoxFit.cover,
@@ -162,7 +220,7 @@ class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                "Rp ${int.parse(product['price'].toString()).toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}",
+                                "Rp ${_formatCurrency(product['price'])}",
                                 style: const TextStyle(
                                   color: Colors.green,
                                   fontWeight: FontWeight.bold,
@@ -211,7 +269,7 @@ class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => CustomerCartPage(restaurant: _restaurant),
+                  builder: (_) => CustomerCartPage(restaurant: _restaurant!),
                 ),
               ),
               icon: const Icon(Icons.shopping_cart),

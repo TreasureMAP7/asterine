@@ -4,7 +4,6 @@ import 'package:frontend/config/mode.dart' show ModeService, AppMode;
 import 'package:frontend/config/theme.dart';
 import 'package:frontend/pages/login.dart';
 import 'package:frontend/services/auth.dart';
-import 'package:frontend/widget/auth_gate.dart';
 
 class RegisterPage extends StatefulWidget {
   const new({super.key});
