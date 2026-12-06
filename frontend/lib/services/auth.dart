@@ -1,4 +1,6 @@
 import 'package:image_picker/image_picker.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
+
 import 'api.dart';
 
 class AuthService {
@@ -51,5 +53,19 @@ class AuthService {
 
   static Future<void> logout() async {
     await ApiService.logout();
+  }
+
+  static Future<Map<String, dynamic>?> getUserFromToken() async {
+    final token = await ApiService.getToken();
+
+    if (token == null || token.isEmpty) return null;
+
+    try {
+      if (JwtDecoder.isExpired(token)) return null;
+
+      return JwtDecoder.decode(token);
+    } catch (e) {
+      return null;
+    }
   }
 }

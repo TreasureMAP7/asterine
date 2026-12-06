@@ -4,6 +4,8 @@ import 'package:frontend/pages/business/main.dart';
 import 'package:frontend/pages/customer/main.dart';
 import 'package:frontend/pages/welcome.dart';
 import 'package:frontend/services/api.dart';
+import 'package:frontend/services/auth.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
 
 class AuthGate extends StatefulWidget {
   const new({super.key});
@@ -49,12 +51,17 @@ class _AuthGateState extends State<AuthGate> {
           return const WelcomePage();
         }
 
+        if (JwtDecoder.isExpired(token)) {
+          AuthService.logout();
+          return const WelcomePage();
+        }
+
         switch (mode) {
           case AppMode.customer:
-          return const CustomerMainPage();
+            return const CustomerMainPage();
 
           case AppMode.business:
-          return const BusinessMainPage();
+            return const BusinessMainPage();
         }
       },
     );

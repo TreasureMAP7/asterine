@@ -39,10 +39,9 @@ class _RegisterPageState extends State<RegisterPage> {
       if (!mounted) return;
 
       if (response['success'] == true) {
-        Navigator.pushAndRemoveUntil(
+        Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => AuthGate()),
-          (route) => false,
+          MaterialPageRoute(builder: (_) => LoginPage()),
         );
       }
     } catch (e) {

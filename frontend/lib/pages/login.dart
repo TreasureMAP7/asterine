@@ -61,35 +61,6 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  Future<void> testConnection() async {
-    if (!_login.currentState!.validate()) return;
-
-    setState(() => loading = true);
-
-    try {
-      final response = await ApiService.get("/");
-
-      if (!mounted) return;
-
-      if (response != null) {
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (_) => AuthGate()),
-          (route) => false,
-        );
-      }
-    } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.toString())));
-    } finally {
-      if (mounted) {
-        setState(() => loading = false);
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

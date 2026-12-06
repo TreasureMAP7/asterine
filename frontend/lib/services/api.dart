@@ -34,9 +34,13 @@ class ApiService {
   static Future<bool> isTokenExpired() async {
     final token = await getToken();
 
-    if (token == null) return true;
+    if (token == null || token.isEmpty) return true;
 
-    return JwtDecoder.isExpired(token);
+    try {
+      return JwtDecoder.isExpired(token);
+    } catch (e) {
+      return true;
+    }
   }
 
   static Future<void> logout() async {

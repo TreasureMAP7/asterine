@@ -20,7 +20,7 @@ class AppTheme {
 }
 
 class AppColor {
-  static final customerMain = const Color.fromARGB(255, 134, 90, 217);
+  static final customerMain = Color.fromARGB(255, 134, 90, 217);
 
-  static final businessMain = const Color.fromARGB(255, 62, 127, 224);
+  static final businessMain = Color.fromARGB(255, 62, 127, 224);
 }
