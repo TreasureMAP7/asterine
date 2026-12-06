@@ -9,6 +9,10 @@ class RestaurantService {
     return await ApiService.get(_baseRoute);
   }
 
+  static Future<dynamic> getRestaurantByQuery(String keyword) async {
+    return await ApiService.get('$_baseRoute?search=$keyword');
+  }
+
   static Future<dynamic> createRestaurant({
     required Map<String, dynamic> data,
     required XFile image,

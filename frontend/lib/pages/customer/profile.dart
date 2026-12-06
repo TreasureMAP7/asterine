@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/config/mode.dart';
 import 'package:frontend/config/theme.dart';
 import 'package:frontend/pages/welcome.dart';
 import 'package:frontend/services/auth.dart';
+import 'package:frontend/widget/auth_gate.dart';
 import 'package:image_picker/image_picker.dart';
 
 class CustomerProfilePage extends StatefulWidget {
@@ -60,9 +62,15 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
     }
   }
 
-  void comingSoon(String feature) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('$feature is coming soon!')));
+  Future<void> _switchToBusinessMode() async {
+    await ModeService.saveMode(AppMode.business);
+
+    if (!mounted) return;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const AuthGate()),
+      (route) => false,
+    );
   }
 
   Future<void> _pickAndUploadImage() async {
@@ -76,7 +84,7 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
 
     try {
       await AuthService.updateProfileImage(image);
-      await getUser(); // ✅ Refresh data user biar avatar update
+      await getUser();
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text("Profile image updated")));
@@ -239,7 +247,7 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: loadingLogout ? null : () => comingSoon("Change Mode"),
+              onPressed: loadingLogout ? null : _switchToBusinessMode,
               icon: loadingLogout
                   ? const SizedBox(
                       width: 18,
@@ -247,7 +255,7 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
                       child: CircularProgressIndicator(),
                     )
                   : const Icon(Icons.swap_horiz),
-              label: const Text("Try Business Mode"),
+              label: const Text("Grow your business with Business Mode"),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColor.businessMain,
                 foregroundColor: Colors.white,
@@ -468,7 +476,7 @@ class _EditPasswordSheetState extends State<EditPasswordSheet> {
       });
 
       if (!mounted) return;
-      widget.onSuccess(); // Trigger parent refresh
+      widget.onSuccess();
       Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;

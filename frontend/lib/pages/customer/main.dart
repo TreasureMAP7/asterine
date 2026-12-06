@@ -6,7 +6,9 @@ import 'package:frontend/pages/customer/home.dart';
 import 'package:frontend/pages/customer/order.dart';
 import 'package:frontend/pages/customer/profile.dart';
 import 'package:frontend/pages/customer/search.dart';
+import 'package:frontend/pages/welcome.dart';
 import 'package:frontend/services/auth.dart';
+import 'package:frontend/widget/auth_gate.dart';
 
 class CustomerMainPage extends StatefulWidget {
   const new({super.key});
@@ -29,17 +31,27 @@ class _CustomerMainPageState extends State<CustomerMainPage> {
   @override
   void initState() {
     super.initState();
-    loadUser();
+    _loadUser();
   }
 
-  Future<void> loadUser() async {
-    final result = await AuthService.getUserFromToken();
+  Future<void> _loadUser() async {
+    try {
+      final result = await AuthService.getMe();
+      if (!mounted) return;
+      setState(() {
+        user = result["data"]["user"];
+      });
+    } catch (e) {
+      if (!mounted) return;
+      await AuthService.logout();
 
-    if (!mounted) return;
-
-    setState(() {
-      user = result;
-    });
+      if (!mounted) return;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => const WelcomePage()),
+        (route) => false,
+      );
+    }
   }
 
   @override
@@ -76,13 +88,6 @@ class _CustomerMainPageState extends State<CustomerMainPage> {
         padding: EdgeInsetsGeometry.all(12),
         child: pages[currentPageIndex],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          print(user);
-        },
-        shape: CircleBorder(),
-        child: Icon(Icons.woo_commerce_rounded),
-      ),
       bottomNavigationBar: NavigationBar(
         labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
         indicatorColor: Colors.transparent,
@@ -113,10 +118,7 @@ class _CustomerMainPageState extends State<CustomerMainPage> {
           ),
           NavigationDestination(
             icon: Icon(Icons.person),
-            selectedIcon: Icon(
-              Icons.person,
-              color: AppColor.customerMain,
-            ),
+            selectedIcon: Icon(Icons.person, color: AppColor.customerMain),
             label: "Profile",
           ),
         ],

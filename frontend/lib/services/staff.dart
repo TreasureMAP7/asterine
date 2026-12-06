@@ -7,6 +7,10 @@ class StaffService {
     return await ApiService.get(_baseRoute);
   }
 
+  static Future<dynamic> getStaffByQuery(String keyword) async {
+    return await ApiService.get('$_baseRoute?search=$keyword');
+  }
+
   static Future<dynamic> getStaffById(int staffId) async {
     return await ApiService.get('$_baseRoute/$staffId');
   }

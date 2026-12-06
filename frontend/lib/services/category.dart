@@ -8,6 +8,15 @@ class CategoryService {
     return await ApiService.get('$_baseRoute/$restaurantId$_childRoute');
   }
 
+  static Future<dynamic> getCategoriesByQuery(
+    int restaurantId,
+    String keyword,
+  ) async {
+    return await ApiService.get(
+      '$_baseRoute/$restaurantId$_childRoute?search=$keyword',
+    );
+  }
+
   static Future<dynamic> createCategory(
     int restaurantId,
     Map<String, dynamic> data,

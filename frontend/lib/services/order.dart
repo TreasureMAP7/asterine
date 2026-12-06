@@ -11,11 +11,15 @@ class OrderService {
     return await ApiService.get('$_baseRoute?scope=$scope');
   }
 
+  static Future<dynamic> getOrdersByQuery(String scope, String keyword) async {
+    return await ApiService.get('$_baseRoute?scope=$scope&search=$keyword');
+  }
+
   static Future<dynamic> getOrderById(int orderId) async {
     return await ApiService.get('$_baseRoute/$orderId');
   }
 
-  static Future<dynamic> getOrderStatistics(String scope) async {
+  static Future<dynamic> getOrderStatistics() async {
     return await ApiService.get('$_baseRoute/statistics');
   }
 

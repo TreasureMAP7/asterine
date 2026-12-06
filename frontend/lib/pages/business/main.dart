@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widget_previews.dart';
 import 'package:frontend/config/mode.dart';
 import 'package:frontend/config/theme.dart';
+import 'package:frontend/pages/business/application.dart';
 import 'package:frontend/pages/business/category.dart';
+import 'package:frontend/pages/business/home.dart';
 import 'package:frontend/pages/business/order.dart';
 import 'package:frontend/pages/business/product.dart';
 import 'package:frontend/pages/business/profile.dart';
 import 'package:frontend/pages/business/restaurant.dart';
+import 'package:frontend/pages/business/restaurant_form.dart';
+import 'package:frontend/pages/business/search.dart';
 import 'package:frontend/pages/welcome.dart';
 import 'package:frontend/services/auth.dart';
 
@@ -19,34 +22,92 @@ class BusinessMainPage extends StatefulWidget {
 
 class _BusinessMainPageState extends State<BusinessMainPage> {
   Map<String, dynamic>? user;
-
   int currentPageIndex = 0;
-  List<Widget> get pages => [
-    BusinessProductPage(),
-    BusinessCategoryPage(),
-    BusinessRestaurantPage(),
-    BusinessOrderPage(),
-    BusinessProfilePage(),
-  ];
 
   @override
   void initState() {
     super.initState();
-    loadUser();
+    _loadUser();
   }
 
-  Future<void> loadUser() async {
-    final result = await AuthService.getUserFromToken();
+  Future<void> _loadUser() async {
+    try {
+      final result = await AuthService.getMe();
+      if (!mounted) return;
+      setState(() {
+        user = result["data"]["user"];
+      });
+    } catch (e) {
+      if (!mounted) return;
+      await AuthService.logout();
 
-    if (!mounted) return;
+      if (!mounted) return;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => const WelcomePage()),
+        (route) => false,
+      );
+    }
+  }
 
-    setState(() {
-      user = result;
-    });
+  List<Widget> _getPages() {
+    final role = user?['role'] ?? 'user';
+    if (role == 'owner' || role == 'staff') {
+      final int restoId = user!['restaurantId'];
+
+      return [
+        BusinessProductPage(restaurantId: restoId),
+        BusinessCategoryPage(restaurantId: restoId),
+        BusinessOrderPage(),
+        BusinessRestaurantPage(restaurantId: restoId, role: role),
+        BusinessProfilePage(),
+      ];
+    } else {
+      return [
+        BusinessHomePage(),
+        BusinessSearchPage(),
+        BusinessApplicationPage(),
+        BusinessProfilePage(),
+      ];
+    }
+  }
+
+  List<NavigationDestination> _getDestinations() {
+    final role = user?['role'] ?? 'user';
+    if (role == 'owner' || role == 'staff') {
+      return const [
+        NavigationDestination(
+          icon: Icon(Icons.restaurant_menu),
+          label: "Products",
+        ),
+        NavigationDestination(icon: Icon(Icons.sell), label: "Categories"),
+        NavigationDestination(icon: Icon(Icons.receipt_long), label: "Orders"),
+        NavigationDestination(icon: Icon(Icons.store), label: "Restaurant"),
+        NavigationDestination(icon: Icon(Icons.person), label: "Profile"),
+      ];
+    } else {
+      return const [
+        NavigationDestination(icon: Icon(Icons.store), label: "Restaurants"),
+        NavigationDestination(icon: Icon(Icons.search), label: "Search"),
+        NavigationDestination(
+          icon: Icon(Icons.assignment),
+          label: "Applications",
+        ),
+        NavigationDestination(icon: Icon(Icons.person), label: "Profile"),
+      ];
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (user == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    final pages = _getPages();
+    final destinations = _getDestinations();
+    final role = user!['role'];
+
     return Scaffold(
       appBar: AppBar(
         title: Image.asset(
@@ -59,15 +120,7 @@ class _BusinessMainPageState extends State<BusinessMainPage> {
           IconButton(
             onPressed: () {
               setState(() {
-                currentPageIndex = 0;
-              });
-            },
-            icon: Icon(Icons.restaurant_menu),
-          ),
-          IconButton(
-            onPressed: () {
-              setState(() {
-                currentPageIndex = 4;
+                currentPageIndex = pages.length - 1;
               });
             },
             icon: Icon(Icons.person),
@@ -79,69 +132,53 @@ class _BusinessMainPageState extends State<BusinessMainPage> {
         padding: EdgeInsetsGeometry.all(12),
         child: pages[currentPageIndex],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          await AuthService.logout();
-
-          if (!context.mounted) return;
-
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (context) => const WelcomePage()),
-            (route) => false,
-          );
-        },
-        shape: CircleBorder(),
-        child: Icon(Icons.logout),
-      ),
+      floatingActionButton: _buildFAB(role, currentPageIndex),
       bottomNavigationBar: NavigationBar(
         labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
         indicatorColor: Colors.transparent,
         onDestinationSelected: (int index) {
-          setState(() {
-            currentPageIndex = index;
-          });
+          setState(() => currentPageIndex = index);
         },
         selectedIndex: currentPageIndex,
-        destinations: [
-          NavigationDestination(
-            icon: Icon(Icons.restaurant_menu),
-            selectedIcon: Icon(
-              Icons.restaurant_menu,
-              color: AppColor.businessMain,
-            ),
-            label: "Products",
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.sell),
-            selectedIcon: Icon(Icons.sell, color: AppColor.businessMain),
-            label: "Categories",
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.store),
-            selectedIcon: Icon(Icons.store, color: AppColor.businessMain),
-            label: "Restaurant",
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long),
-            selectedIcon: Icon(
-              Icons.receipt_long,
-              color: AppColor.businessMain,
-            ),
-            label: "Orders",
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person),
-            selectedIcon: Icon(Icons.person, color: AppColor.businessMain),
-            label: "Profile",
-          ),
-        ],
+        destinations: destinations,
       ),
     );
   }
-}
 
-@Preview(name: 'Preview Page', size: Size(400, 650))
-Widget mySampleText() {
-  return MaterialApp(theme: AppTheme.business, home: BusinessMainPage());
+  Widget? _buildFAB(String role, int pageIndex) {
+    if ((role == 'owner' || role == 'staff') && pageIndex == 0) {
+      return FloatingActionButton(
+        onPressed: () => openProductForm(context, user!['restaurantId']),
+        backgroundColor: AppColor.businessMain,
+        child: const Icon(Icons.add, color: Colors.white),
+      );
+    }
+
+    if ((role == 'owner' || role == 'staff') && pageIndex == 1) {
+      return FloatingActionButton(
+        onPressed: () => openCategoryForm(context, user!['restaurantId']),
+        backgroundColor: AppColor.businessMain,
+        child: const Icon(Icons.add, color: Colors.white),
+      );
+    }
+
+    if (role == 'user' && (pageIndex == 0 || pageIndex == 1)) {
+      return FloatingActionButton.extended(
+        onPressed: () async {
+          final created = await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const BusinessResFormPage()),
+          );
+          if (created == true) _loadUser();
+        },
+        backgroundColor: AppColor.businessMain,
+        icon: const Icon(Icons.add_business, color: Colors.white),
+        label: const Text(
+          "Open Restaurant",
+          style: TextStyle(color: Colors.white),
+        ),
+      );
+    }
+    return null;
+  }
 }

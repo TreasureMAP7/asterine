@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/config/dummy.dart';
 import 'package:frontend/pages/customer/restaurant.dart';
+import 'package:frontend/widget/restaurant_tile.dart';
 
 class CustomerSearchPage extends StatefulWidget {
   final bool autoFocus;
@@ -55,17 +56,15 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
           child: ListView.builder(
             itemCount: _filteredRestaurants.length,
             itemBuilder: (context, index) {
-              final resto = _filteredRestaurants[index];
-              return ListTile(
-                leading: CircleAvatar(
-                  backgroundImage: NetworkImage(resto['imageUrl']),
-                ),
-                title: Text(resto['name']),
-                subtitle: Text(resto['address']),
+              final restaurant = _filteredRestaurants[index];
+              return RestaurantCard(
+                restaurant: restaurant,
+                compact: false,
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => CustomerRestaurantPage(restaurantId: resto['id']),
+                    builder: (_) =>
+                        CustomerRestaurantPage(restaurantId: restaurant['id']),
                   ),
                 ),
               );

@@ -10,12 +10,21 @@ class ProductService {
     return await ApiService.get('$_baseRoute/$restaurantId$_childRoute');
   }
 
+  static Future<dynamic> getProductsByQuery(
+    int restaurantId,
+    String keyword,
+  ) async {
+    return await ApiService.get(
+      '$_baseRoute/$restaurantId$_childRoute?search=$keyword',
+    );
+  }
+
   static Future<dynamic> createProduct({
     required int restaurantId,
     required Map<String, dynamic> data,
-    required XFile image,
+    XFile? image,
   }) async {
-    final imageBytes = await image.readAsBytes();
+    final imageBytes = await image?.readAsBytes();
 
     return await ApiService.multiPartImage(
       '$_baseRoute/$restaurantId$_childRoute',
