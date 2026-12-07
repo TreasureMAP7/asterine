@@ -386,16 +386,6 @@ export class ApplicationController {
 
       const application = await db.query.applicationsTable.findFirst({
         where: eq(applicationsTable.id, applicationId),
-        with: {
-          user: {
-            columns: {
-              id: true,
-              username: true,
-              email: true,
-              phone: true,
-            },
-          },
-        },
       });
 
       if (!application) {
@@ -415,6 +405,16 @@ export class ApplicationController {
         });
       }
 
+      const user = await db.query.usersTable.findFirst({
+        where: eq(usersTable.id, application.userId),
+        columns: {
+          id: true,
+          username: true,
+          email: true,
+          phone: true,
+        },
+      });
+
       return res.status(200).json({
         success: true,
         message: "Application retrieved successfully",
@@ -430,7 +430,7 @@ export class ApplicationController {
             fileName: application.fileName,
             createdAt: application.createdAt,
             updatedAt: application.updatedAt,
-            user: application.user,
+            user: user,
           },
         },
       });
