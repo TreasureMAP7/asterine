@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:frontend/services/auth.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:frontend/services/application.dart';
@@ -290,7 +289,6 @@ class _ApplicationDetailSheet extends StatefulWidget {
 
 class _ApplicationDetailSheetState extends State<_ApplicationDetailSheet> {
   Map<String, dynamic>? _application;
-  Map<String, dynamic>? _user;
   bool _isLoading = true;
   bool _isSubmitting = false;
   String? _error;
