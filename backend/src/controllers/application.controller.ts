@@ -434,12 +434,19 @@ export class ApplicationController {
           },
         },
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Get application by ID error:", error);
       return res.status(500).json({
         success: false,
         message: "Internal server error",
-        error: error,
+        error: {
+          name: error?.name ?? "UnknownError",
+          message: error?.message ?? "No message",
+          stack:
+            process.env.NODE_ENV === "development"
+              ? error?.stack?.split("\n").slice(0, 5)
+              : undefined,
+        },
       });
     }
   };
