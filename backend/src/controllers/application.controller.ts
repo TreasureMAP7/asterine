@@ -386,6 +386,16 @@ export class ApplicationController {
 
       const application = await db.query.applicationsTable.findFirst({
         where: eq(applicationsTable.id, applicationId),
+        with: {
+          user: {
+            columns: {
+              id: true,
+              username: true,
+              email: true,
+              phone: true,
+            },
+          },
+        },
       });
 
       if (!application) {
@@ -420,6 +430,7 @@ export class ApplicationController {
             fileName: application.fileName,
             createdAt: application.createdAt,
             updatedAt: application.updatedAt,
+            user: application.user,
           },
         },
       });

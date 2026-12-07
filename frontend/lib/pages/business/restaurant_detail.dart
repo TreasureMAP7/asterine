@@ -53,7 +53,7 @@ class _BusinessResDetailPageState extends State<BusinessResDetailPage> {
   }
 
   String _formatCurrency(dynamic value) {
-    final amount = int.tryParse(value.toString()) ?? 0;
+    final amount = double.tryParse(value.toString()) ?? 0;
     return amount.toString().replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]}.',
@@ -83,6 +83,16 @@ class _BusinessResDetailPageState extends State<BusinessResDetailPage> {
               background: Image.network(
                 _restaurant!['imageUrl'] ?? '',
                 fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    color: Colors.grey.shade200,
+                    child: const Icon(
+                      Icons.restaurant,
+                      size: 40,
+                      color: Colors.grey,
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -158,6 +168,18 @@ class _BusinessResDetailPageState extends State<BusinessResDetailPage> {
                           height: 100,
                           width: double.infinity,
                           fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              height: 100,
+                              width: double.infinity,
+                              color: Colors.grey.shade200,
+                              child: const Icon(
+                                Icons.restaurant,
+                                size: 40,
+                                color: Colors.grey,
+                              ),
+                            );
+                          },
                         ),
                       ),
                       Padding(

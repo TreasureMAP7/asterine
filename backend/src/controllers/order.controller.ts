@@ -382,7 +382,7 @@ export class OrderController {
             orderType: order.orderType,
             customerName: order.customerName,
             customerPhone: order.customerPhone,
-            customerEmai: order.customerEmail,
+            customerEmail: order.customerEmail,
             status: order.status,
             subtotal: order.subtotal,
             deliveryAddress: order.deliveryAddress,

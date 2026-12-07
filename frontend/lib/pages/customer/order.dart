@@ -56,158 +56,316 @@ class _CustomerOrderPageState extends State<CustomerOrderPage> {
   }
 
   String _formatCurrency(dynamic value) {
-    final amount = int.tryParse(value.toString()) ?? 0;
+    final amount = double.tryParse(value.toString()) ?? 0;
     return amount.toString().replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]}.',
     );
   }
 
-  void _showOrderActions(Map<String, dynamic> order) {
-    showModalBottomSheet(
+  void _showOrderActions(Map<String, dynamic> order) async {
+    showDialog(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "Order #${order['id']}",
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                "Status: ${order['status'].toUpperCase()}",
-                style: TextStyle(
-                  color: _getStatusColor(order['status']),
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 24),
+      barrierDismissible: false,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
+    );
 
-              if (order['status'] == 'pending' ||
-                  order['status'] == 'preparing')
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
-                    ),
-                    onPressed: () async {
-                      Navigator.pop(context);
-                      try {
-                        await OrderService.cancelOrder(order['id']);
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text("Order cancelled"),
-                            backgroundColor: Colors.red,
-                          ),
-                        );
-                        _loadOrders();
-                      } catch (e) {
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              e.toString().replaceFirst('Exception: ', ''),
-                            ),
-                            backgroundColor: Colors.red,
-                          ),
-                        );
-                      }
-                    },
-                    icon: const Icon(Icons.cancel, color: Colors.white),
-                    label: const Text(
-                      "Cancel Order",
-                      style: TextStyle(color: Colors.white),
+    try {
+      final response = await OrderService.getOrderById(order['id']);
+      final orderDetail = response['data']['order'];
+
+      if (!mounted) return;
+
+      Navigator.pop(context);
+
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        builder: (context) {
+          return Padding(
+            padding: EdgeInsets.only(
+              left: 24,
+              right: 24,
+              top: 24,
+              bottom: MediaQuery.viewInsetsOf(context).bottom + 24,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Order #${orderDetail['id']}",
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                ),
-
-              if (order['status'] == 'completed' && order['rating'] == null)
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.amber,
+                  const SizedBox(height: 8),
+                  Text(
+                    "Status: ${orderDetail['status'].toUpperCase()}",
+                    style: TextStyle(
+                      color: _getStatusColor(orderDetail['status']),
+                      fontWeight: FontWeight.bold,
                     ),
-                    onPressed: () async {
-                      Navigator.pop(context);
-                      final rating = await showDialog<int>(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          title: const Text("Rate this order"),
-                          content: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (int i = 1; i <= 5; i++)
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.star,
-                                    color: Colors.amber,
-                                    size: 32,
+                  ),
+                  const SizedBox(height: 16),
+
+                  if (orderDetail['items'] != null &&
+                      (orderDetail['items'] as List).isNotEmpty) ...[
+                    const Text(
+                      "Order Items:",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ...(orderDetail['items'] as List).map((item) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item['productName'] ?? 'Unknown Product',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
-                                  onPressed: () => Navigator.pop(context, i),
+                                  if (item['note'] != null &&
+                                      item['note'].toString().isNotEmpty)
+                                    Text(
+                                      "Note: ${item['note']}",
+                                      style: TextStyle(
+                                        color: Colors.grey.shade600,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  "${item['quantity']}x @ Rp ${_formatCurrency(item['productPrice'])}",
+                                  style: TextStyle(
+                                    color: Colors.grey.shade600,
+                                    fontSize: 12,
+                                  ),
                                 ),
-                            ],
-                          ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  "Rp ${_formatCurrency(item['subtotal'])}",
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       );
+                    }),
+                    const Divider(height: 24),
+                  ],
 
-                      if (rating != null) {
-                        try {
-                          await OrderService.rateOrder(order['id'], {
-                            'rating': rating,
-                          });
-                          if (!mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text("Rating submitted"),
-                              backgroundColor: Colors.green,
-                            ),
-                          );
-                          _loadOrders(); // Refresh list
-                        } catch (e) {
-                          if (!mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                e.toString().replaceFirst('Exception: ', ''),
-                              ),
-                              backgroundColor: Colors.red,
-                            ),
-                          );
-                        }
-                      }
-                    },
-                    icon: const Icon(Icons.star, color: Colors.white),
-                    label: const Text(
-                      "Rate Order",
-                      style: TextStyle(color: Colors.white),
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        "Total Amount",
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        "Rp ${_formatCurrency(orderDetail['total'])}",
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          color: Colors.green,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
+                  const SizedBox(height: 24),
 
-              if (order['status'] == 'completed' && order['rating'] != null)
-                const Text(
-                  "This order has already been rated.",
-                  style: TextStyle(color: Colors.grey),
-                ),
-              const SizedBox(height: 16),
-            ],
+                  if (orderDetail['status'] == 'pending' ||
+                      orderDetail['status'] == 'preparing')
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        onPressed: () async {
+                          Navigator.pop(context);
+                          try {
+                            await OrderService.cancelOrder(orderDetail['id']);
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Order cancelled successfully"),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            _loadOrders();
+                          } catch (e) {
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  e.toString().replaceFirst('Exception: ', ''),
+                                ),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.cancel, color: Colors.white),
+                        label: const Text(
+                          "Cancel Order",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                  const SizedBox(height: 12),
+
+                  if (orderDetail['status'] == 'completed' &&
+                      orderDetail['rating'] == null)
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.amber,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        onPressed: () async {
+                          Navigator.pop(context);
+                          final rating = await showDialog<int>(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: const Text("Rate this order"),
+                              content: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (int i = 1; i <= 5; i++)
+                                    IconButton(
+                                      icon: const Icon(
+                                        Icons.star,
+                                        color: Colors.amber,
+                                        size: 36,
+                                      ),
+                                      onPressed: () =>
+                                          Navigator.pop(context, i),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+
+                          if (rating != null) {
+                            try {
+                              await OrderService.rateOrder(orderDetail['id'], {
+                                'rating': rating,
+                              });
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    "Rating submitted successfully",
+                                  ),
+                                  backgroundColor: Colors.green,
+                                ),
+                              );
+                              _loadOrders();
+                            } catch (e) {
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    e.toString().replaceFirst(
+                                      'Exception: ',
+                                      '',
+                                    ),
+                                  ),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          }
+                        },
+                        icon: const Icon(Icons.star, color: Colors.white),
+                        label: const Text(
+                          "Rate Order",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                  if (orderDetail['status'] == 'completed' &&
+                      orderDetail['rating'] != null)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.check_circle,
+                            color: Colors.green,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            "You rated this order ${orderDetail['rating']}/5",
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                  const SizedBox(height: 16),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    } catch (e) {
+      if (!mounted) return;
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "Failed to load order details: ${e.toString().replaceFirst('Exception: ', '')}",
           ),
-        );
-      },
-    );
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   @override
@@ -261,11 +419,6 @@ class _CustomerOrderPageState extends State<CustomerOrderPage> {
                     ),
                     const SizedBox(height: 8),
                     Text("Total: Rp ${_formatCurrency(order['total'])}"),
-                    const SizedBox(height: 8),
-                    Text(
-                      "Items: ${(order['items'] as List).length} product(s)",
-                      style: TextStyle(color: Colors.grey.shade600),
-                    ),
                     if (order['rating'] != null) ...[
                       const SizedBox(height: 8),
                       Row(

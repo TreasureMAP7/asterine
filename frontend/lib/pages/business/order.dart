@@ -107,7 +107,7 @@ class _BusinessOrderPageState extends State<BusinessOrderPage> {
   }
 
   String _formatCurrency(dynamic value) {
-    final amount = int.tryParse(value.toString()) ?? 0;
+    final amount = double.tryParse(value.toString()) ?? 0;
     return amount.toString().replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]}.',
@@ -325,7 +325,6 @@ class _OrderDetailSheetState extends State<_OrderDetailSheet> {
     });
 
     try {
-
       final response = await OrderService.getOrderById(widget.order['id']);
 
       if (!mounted) return;
@@ -385,7 +384,7 @@ class _OrderDetailSheetState extends State<_OrderDetailSheet> {
   }
 
   String _formatCurrency(dynamic value) {
-    final amount = int.tryParse(value.toString()) ?? 0;
+    final amount = double.tryParse(value.toString()) ?? 0;
     return amount.toString().replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]}.',
@@ -424,7 +423,6 @@ class _OrderDetailSheetState extends State<_OrderDetailSheet> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [

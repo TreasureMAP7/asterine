@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/services/auth.dart';
 import 'package:frontend/services/cart_services.dart';
 import 'package:frontend/services/order.dart';
 
@@ -165,9 +164,6 @@ class _CustomerCartPageState extends State<CustomerCartPage> {
     setState(() => _isCheckingOut = true);
 
     try {
-      final userData = await AuthService.getMe();
-      final user = userData['data']['user'] ?? userData['user'] ?? {};
-
       final orderPayload = {
         'context': 'customer',
         'restaurantId': widget.restaurant['id'],
@@ -178,18 +174,14 @@ class _CustomerCartPageState extends State<CustomerCartPage> {
               (e) => {
                 'productId': e.product['id'],
                 'quantity': e.quantity,
-                'note': 'Server with the best quality', // TODO: NOTE
+                'note': 'Serve with the best quality', // TODO: NOTE
               },
             )
             .toList(),
 
-        'customerName': user['username'] ?? 'Customer Name',
-        'customerPhone': user['phone'] ?? '081234567890',
-        'customerEmail': user['email'] ?? 'customer@example.com',
-
         // TODO: DELIVERY ADDRESS AND NOTE
-        'deliveryAddress': 'Jl. Sudirman No. 10, Jakarta (Hardcoded for now)',
-        'note': 'Please ring the doorbell (Hardcoded for now)',
+        'deliveryAddress': 'Jl. Sudirman No. 10, Jakarta',
+        'note': 'Please ring the doorbell',
       };
 
       await OrderService.createOrder(orderPayload);

@@ -10,8 +10,8 @@
  * /orders:
  *   post:
  *     summary: Create a new order
- *     description: Create an order in either 'customer' or 'business' context. Business context requires staff/owner role of the target restaurant.
- *     tags: [Order]
+ *     description: Creates a new order. If context is "customer", user info is auto-filled from JWT token. Customer info fields will be rejected if sent in customer context.
+ *     tags: [Orders]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -29,6 +29,7 @@
  *               context:
  *                 type: string
  *                 enum: [customer, business]
+ *                 description: "Use 'customer' for normal users, 'business' for walk-in orders created by staff/owner"
  *                 example: "customer"
  *               restaurantId:
  *                 type: integer
@@ -39,6 +40,7 @@
  *                 example: "delivery"
  *               items:
  *                 type: array
+ *                 description: "List of products in the order"
  *                 items:
  *                   type: object
  *                   required:
@@ -53,35 +55,41 @@
  *                       example: 2
  *                     note:
  *                       type: string
- *                       example: "No spicy, please"
- *               customerName:
- *                 type: string
- *                 example: "John Doe"
- *                 description: Required for business walk_in context
- *               customerPhone:
- *                 type: string
- *                 example: "081234567890"
- *                 description: Required for business walk_in context
- *               customerEmail:
- *                 type: string
- *                 example: "john@example.com"
- *                 description: Optional for business context to lookup existing user
+ *                       description: "Note for this specific item"
+ *                       example: "No spicy, extra cheese"
  *               deliveryAddress:
  *                 type: string
+ *                 description: "Required if orderType is 'delivery'"
  *                 example: "Jl. Sudirman No. 10, Jakarta"
- *                 description: Required if orderType is 'delivery'
  *               note:
  *                 type: string
+ *                 description: "General note for the entire order"
  *                 example: "Please ring the doorbell"
  *     responses:
  *       201:
  *         description: Order created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: "Order created successfully"
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     order:
+ *                       $ref: '#/components/schemas/OrderWithItems' # Asumsikan kamu punya schema ini
  *       400:
- *         description: Validation failed, insufficient stock, or invalid context data
+ *         description: Validation failed, insufficient stock, or customer info provided in customer context
  *       403:
- *         description: Forbidden - Business context requires ownership of the restaurant
+ *         description: Forbidden (e.g., business context but not owner of the restaurant)
  *       404:
- *         description: Restaurant or product not found
+ *         description: Restaurant or Product not found
  *       500:
  *         description: Internal server error
  */

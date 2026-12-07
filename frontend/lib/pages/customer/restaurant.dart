@@ -54,7 +54,7 @@ class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
   }
 
   String _formatCurrency(dynamic value) {
-    final amount = int.tryParse(value.toString()) ?? 0;
+    final amount = double.tryParse(value.toString()) ?? 0;
     return amount.toString().replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]}.',
@@ -63,8 +63,9 @@ class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading)
+    if (_isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     if (_error != null || _restaurant == null) {
       return Scaffold(
         appBar: AppBar(),
@@ -142,6 +143,16 @@ class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
                 background: Image.network(
                   _restaurant!['imageUrl'] ?? '',
                   fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      color: Colors.grey.shade200,
+                      child: const Icon(
+                        Icons.restaurant,
+                        size: 40,
+                        color: Colors.grey,
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -180,7 +191,7 @@ class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
               sliver: SliverGrid(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  childAspectRatio: 0.67,
+                  childAspectRatio: 0.61,
                   crossAxisSpacing: 16,
                   mainAxisSpacing: 16,
                 ),
@@ -203,6 +214,18 @@ class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
                             height: 120,
                             width: double.infinity,
                             fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                width: double.infinity,
+                                height: 120,
+                                color: Colors.grey.shade200,
+                                child: const Icon(
+                                  Icons.restaurant,
+                                  size: 40,
+                                  color: Colors.grey,
+                                ),
+                              );
+                            },
                           ),
                         ),
                         Padding(
@@ -226,31 +249,47 @@ class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              const SizedBox(height: 8),
-                              SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton(
-                                  onPressed: () {
-                                    CartService().addItem(product);
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          "${product['name']} added to cart",
-                                        ),
-                                        duration: const Duration(seconds: 1),
-                                      ),
-                                    );
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColor.customerMain,
-                                    minimumSize: const Size(0, 32),
-                                  ),
-                                  child: const Text(
-                                    "Add",
-                                    style: TextStyle(color: Colors.white),
-                                  ),
+                              const SizedBox(height: 4),
+                              Text(
+                                "Stock: ${product['stock']} left",
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w200,
                                 ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
+                              const SizedBox(height: 8),
+                              product['stock'] <= 0
+                                  ? SizedBox()
+                                  : SizedBox(
+                                      width: double.infinity,
+                                      child: ElevatedButton(
+                                        onPressed: () {
+                                          CartService().addItem(product);
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                "${product['name']} added to cart",
+                                              ),
+                                              duration: const Duration(
+                                                seconds: 1,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor:
+                                              AppColor.customerMain,
+                                          minimumSize: const Size(0, 32),
+                                        ),
+                                        child: const Text(
+                                          "Add",
+                                          style: TextStyle(color: Colors.white),
+                                        ),
+                                      ),
+                                    ),
                             ],
                           ),
                         ),

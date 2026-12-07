@@ -62,8 +62,9 @@ class _BusinessStatisticsPageState extends State<BusinessStatisticsPage> {
 
   String _formatCompact(dynamic value) {
     final amount = double.tryParse(value?.toString() ?? '0') ?? 0;
-    if (amount >= 1000000000)
+    if (amount >= 1000000000) {
       return '${(amount / 1000000000).toStringAsFixed(1)}B';
+    }
     if (amount >= 1000000) return '${(amount / 1000000).toStringAsFixed(1)}M';
     if (amount >= 1000) return '${(amount / 1000).toStringAsFixed(0)}K';
     return amount.toStringAsFixed(0);
@@ -97,26 +98,19 @@ class _BusinessStatisticsPageState extends State<BusinessStatisticsPage> {
     );
   }
 
-  Widget _buildStatCard(
-    String label,
-    String value, {
-    IconData? icon,
-    Color? color,
-  }) {
-    final accent = color ?? AppColor.businessMain;
+  Widget _buildStatCard(String label, String value, {IconData? icon}) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: accent.withAlpha(18),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: accent.withAlpha(50)),
+        border: Border.all(color: AppColor.businessMain),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 18, color: accent),
+            Icon(icon, size: 18, color: AppColor.businessMain),
             const SizedBox(height: 6),
           ],
           Text(
@@ -124,7 +118,7 @@ class _BusinessStatisticsPageState extends State<BusinessStatisticsPage> {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: accent,
+              color: AppColor.businessMain,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -153,7 +147,7 @@ class _BusinessStatisticsPageState extends State<BusinessStatisticsPage> {
           physics: const NeverScrollableScrollPhysics(),
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
-          childAspectRatio: 1.7,
+          childAspectRatio: 1.6,
           children: [
             _buildStatCard(
               "Total Orders",
@@ -164,7 +158,6 @@ class _BusinessStatisticsPageState extends State<BusinessStatisticsPage> {
               "Total Revenue",
               "Rp ${_formatCompact(_stats['totalRevenue'])}",
               icon: Icons.payments,
-              color: Colors.green,
             ),
             _buildStatCard(
               "Avg. Order Value",
@@ -180,13 +173,11 @@ class _BusinessStatisticsPageState extends State<BusinessStatisticsPage> {
               "Average Rating",
               "${_stats['averageRating'] ?? 0} / 5",
               icon: Icons.star,
-              color: Colors.amber,
             ),
             _buildStatCard(
               "Total Ratings",
               "${_stats['totalRatings'] ?? 0}",
               icon: Icons.reviews,
-              color: Colors.amber,
             ),
           ],
         ),
@@ -206,31 +197,27 @@ class _BusinessStatisticsPageState extends State<BusinessStatisticsPage> {
           physics: const NeverScrollableScrollPhysics(),
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
-          childAspectRatio: 1.9,
+          childAspectRatio: 1.6,
           children: [
             _buildStatCard(
               "Pending",
               "${_stats['pendingOrders'] ?? 0}",
               icon: Icons.hourglass_empty,
-              color: Colors.orange,
             ),
             _buildStatCard(
               "Preparing",
               "${_stats['preparingOrders'] ?? 0}",
               icon: Icons.soup_kitchen,
-              color: Colors.blue,
             ),
             _buildStatCard(
               "Completed",
               "${_stats['completedOrders'] ?? 0}",
               icon: Icons.check_circle,
-              color: Colors.green,
             ),
             _buildStatCard(
               "Cancelled",
               "${_stats['cancelledOrders'] ?? 0}",
               icon: Icons.cancel,
-              color: Colors.red,
             ),
           ],
         ),
@@ -248,12 +235,7 @@ class _BusinessStatisticsPageState extends State<BusinessStatisticsPage> {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                AppColor.businessMain,
-                AppColor.businessMain.withAlpha(180),
-              ],
-            ),
+            color: AppColor.businessMain,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Column(
@@ -386,7 +368,9 @@ class _BusinessStatisticsPageState extends State<BusinessStatisticsPage> {
           LineChartBarData(
             spots: spots,
             isCurved: true,
-            curveSmoothness: 0.3,
+            preventCurveOverShooting: true,
+            preventCurveOvershootingThreshold: 10,
+            curveSmoothness: 0.1,
             color: AppColor.businessMain,
             barWidth: 3,
             isStrokeCapRound: true,

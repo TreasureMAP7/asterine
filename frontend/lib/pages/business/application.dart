@@ -69,7 +69,11 @@ class _BusinessApplicationPageState extends State<BusinessApplicationPage> {
             const SizedBox(height: 16),
             Text(_error!, style: TextStyle(color: Colors.grey.shade600)),
             const SizedBox(height: 16),
-            ElevatedButton.icon(onPressed: _loadApplications, icon: const Icon(Icons.refresh), label: const Text('Retry')),
+            ElevatedButton.icon(
+              onPressed: _loadApplications,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Retry'),
+            ),
           ],
         ),
       );
@@ -82,9 +86,15 @@ class _BusinessApplicationPageState extends State<BusinessApplicationPage> {
           children: [
             Icon(Icons.assignment_outlined, size: 64, color: Colors.grey),
             SizedBox(height: 16),
-            Text('No applications yet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(
+              'No applications yet',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 8),
-            Text('Apply to a restaurant to get started', style: TextStyle(color: Colors.grey)),
+            Text(
+              'Apply to a restaurant to get started',
+              style: TextStyle(color: Colors.grey),
+            ),
           ],
         ),
       );
@@ -107,27 +117,56 @@ class _BusinessApplicationPageState extends State<BusinessApplicationPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("Application #${app['id']}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      Text(
+                        "Application #${app['id']}",
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
                       Chip(
-                        label: Text(app['status'].toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 12)),
+                        label: Text(
+                          app['status'].toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                          ),
+                        ),
                         backgroundColor: _getStatusColor(app['status']),
                         padding: EdgeInsets.zero,
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text("Type: ${app['type'] == 'employment' ? 'Job Application' : 'Resignation'}", style: TextStyle(color: Colors.grey.shade600)),
+                  Text(
+                    "Type: ${app['type'] == 'employment' ? 'Job Application' : 'Resignation'}",
+                    style: TextStyle(color: Colors.grey.shade600),
+                  ),
                   const SizedBox(height: 8),
                   if (app['fileName'] != null)
                     Row(
                       children: [
-                        const Icon(Icons.attach_file, size: 16, color: Colors.grey),
+                        const Icon(
+                          Icons.attach_file,
+                          size: 16,
+                          color: Colors.grey,
+                        ),
                         const SizedBox(width: 4),
-                        Expanded(child: Text(app['fileName'], style: TextStyle(color: Colors.grey.shade700), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        Expanded(
+                          child: Text(
+                            app['fileName'],
+                            style: TextStyle(color: Colors.grey.shade700),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ],
                     ),
                   const SizedBox(height: 8),
-                  Text("Submitted: ${DateTime.parse(app['createdAt']).toLocal().toString().split(' ')[0]}", style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
+                  Text(
+                    "Submitted: ${DateTime.parse(app['createdAt']).toLocal().toString().split(' ')[0]}",
+                    style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                  ),
                 ],
               ),
             ),

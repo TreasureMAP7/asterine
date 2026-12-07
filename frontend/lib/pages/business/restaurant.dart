@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/config/theme.dart';
 import 'package:frontend/pages/business/application_form.dart';
+import 'package:frontend/pages/business/application_owner.dart';
 import 'package:frontend/pages/business/restaurant_form.dart';
 import 'package:frontend/pages/business/staff.dart';
 import 'package:frontend/pages/business/statistics.dart';
@@ -182,8 +183,7 @@ class _BusinessRestaurantPageState extends State<BusinessRestaurantPage> {
                 fit: StackFit.expand,
                 children: [
                   Image.network(
-                    resto['imageUrl'] ??
-                        'https://via.placeholder.com/800x400?text=No+Image',
+                    resto['imageUrl'] ?? '',
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
@@ -363,6 +363,23 @@ class _BusinessRestaurantPageState extends State<BusinessRestaurantPage> {
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(
+                        Icons.assignment,
+                        color: AppColor.businessMain,
+                      ),
+                      title: const Text("View Applications"),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => BusinessResApplicationsPage(),
+                          ),
+                        );
+                      },
+                    ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
                         Icons.people_outline,
                         color: AppColor.businessMain,
                       ),
@@ -426,8 +443,7 @@ class _BusinessRestaurantPageState extends State<BusinessRestaurantPage> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) =>
-                                const Scaffold(body: BusinessStatisticsPage()),
+                            builder: (_) => BusinessStatisticsPage(),
                           ),
                         );
                       },

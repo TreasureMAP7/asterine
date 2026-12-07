@@ -27,6 +27,10 @@ class ApplicationService {
     return await ApiService.get(_baseRoute);
   }
 
+  static Future<dynamic> getApplicationsByQuery(String keyword) async {
+    return await ApiService.get('$_baseRoute?search=$keyword');
+  }
+
   static Future<dynamic> getMyApp() async {
     return await ApiService.get('$_baseRoute/me');
   }
@@ -39,6 +43,6 @@ class ApplicationService {
     int applicationId,
     Map<String, dynamic> data,
   ) async {
-    return await ApiService.get('$_baseRoute/$applicationId/status');
+    return await ApiService.post('$_baseRoute/$applicationId/status', data);
   }
 }

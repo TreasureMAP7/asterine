@@ -75,25 +75,58 @@ class _BusinessMainPageState extends State<BusinessMainPage> {
   List<NavigationDestination> _getDestinations() {
     final role = user?['role'] ?? 'user';
     if (role == 'owner' || role == 'staff') {
-      return const [
+      return [
         NavigationDestination(
           icon: Icon(Icons.restaurant_menu),
+          selectedIcon: Icon(
+            Icons.restaurant_menu,
+            color: AppColor.businessMain,
+          ),
           label: "Products",
         ),
-        NavigationDestination(icon: Icon(Icons.sell), label: "Categories"),
-        NavigationDestination(icon: Icon(Icons.receipt_long), label: "Orders"),
-        NavigationDestination(icon: Icon(Icons.store), label: "Restaurant"),
-        NavigationDestination(icon: Icon(Icons.person), label: "Profile"),
+        NavigationDestination(
+          icon: Icon(Icons.sell),
+          selectedIcon: Icon(Icons.sell, color: AppColor.businessMain),
+          label: "Categories",
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.receipt_long),
+          selectedIcon: Icon(Icons.receipt_long, color: AppColor.businessMain),
+          label: "Orders",
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.store),
+          selectedIcon: Icon(Icons.store, color: AppColor.businessMain),
+          label: "Restaurant",
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.person),
+          selectedIcon: Icon(Icons.person, color: AppColor.businessMain),
+          label: "Profile",
+        ),
       ];
     } else {
-      return const [
-        NavigationDestination(icon: Icon(Icons.store), label: "Restaurants"),
-        NavigationDestination(icon: Icon(Icons.search), label: "Search"),
+      return [
+        NavigationDestination(
+          icon: Icon(Icons.store),
+          selectedIcon: Icon(Icons.store, color: AppColor.businessMain),
+          label: "Restaurants",
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.search),
+          selectedIcon: Icon(Icons.search, color: AppColor.businessMain),
+          label: "Search",
+        ),
         NavigationDestination(
           icon: Icon(Icons.assignment),
+          selectedIcon: Icon(Icons.assignment, color: AppColor.businessMain),
           label: "Applications",
         ),
-        NavigationDestination(icon: Icon(Icons.person), label: "Profile"),
+        NavigationDestination(
+          icon: Icon(Icons.person),
+          selectedIcon: Icon(Icons.person, color: AppColor.businessMain),
+          label: "Profile",
+        ),
       ];
     }
   }

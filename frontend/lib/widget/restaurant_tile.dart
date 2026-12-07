@@ -9,11 +9,11 @@ class RestaurantCard extends StatelessWidget {
     super.key,
     required this.restaurant,
     this.compact = false,
-    this.onTap
+    this.onTap,
   });
 
   String _formatCurrency(dynamic value) {
-    final amount = int.tryParse(value.toString()) ?? 0;
+    final amount = double.tryParse(value.toString()) ?? 0;
     return amount.toString().replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]}.',
@@ -33,8 +33,20 @@ class RestaurantCard extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       leading: CircleAvatar(
-        backgroundImage: NetworkImage(restaurant['imageUrl'] ?? ''),
         radius: 25,
+        backgroundImage:
+            restaurant['imageUrl'] != null &&
+                restaurant['imageUrl'].toString().isNotEmpty
+            ? NetworkImage(restaurant['imageUrl'])
+            : null,
+        child:
+            restaurant['imageUrl'] != null &&
+                restaurant['imageUrl'].toString().isNotEmpty
+            ? null
+            : Text(
+                (restaurant['name'] ?? 'S').substring(0, 1).toUpperCase(),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
       ),
       title: Text(
         restaurant['name'] ?? 'Unknown',

@@ -135,7 +135,7 @@ class _BusinessProductPageState extends State<BusinessProductPage> {
   }
 
   String _formatCurrency(dynamic value) {
-    final amount = int.tryParse(value.toString()) ?? 0;
+    final amount = double.tryParse(value.toString()) ?? 0;
     return amount.toString().replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]}.',
@@ -260,6 +260,7 @@ class _BusinessProductPageState extends State<BusinessProductPage> {
                                     errorBuilder: (context, error, stackTrace) {
                                       return Container(
                                         height: 120,
+                                        width: double.infinity,
                                         color: Colors.grey.shade200,
                                         child: const Icon(
                                           Icons.restaurant_menu,
@@ -404,7 +405,7 @@ class _ProductDetailSheetState extends State<_ProductDetailSheet> {
   }
 
   String _formatCurrency(dynamic value) {
-    final amount = int.tryParse(value.toString()) ?? 0;
+    final amount = double.tryParse(value.toString()) ?? 0;
     return amount.toString().replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]}.',

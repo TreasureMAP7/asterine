@@ -181,82 +181,66 @@ class _BusinessResFormPageState extends State<BusinessResFormPage> {
                 style: TextStyle(color: Colors.grey.shade600),
               ),
               const SizedBox(height: 24),
-
-              InkWell(
-                onTap: (_isEditMode || _loading) ? null : _pickImage,
-                child: Container(
-                  height: 200,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade300),
-                    borderRadius: BorderRadius.circular(8),
-                    color: _isEditMode
-                        ? Colors.grey.shade100
-                        : Colors.grey.shade50,
-                  ),
-                  child: Stack(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: _isEditMode && _existingImageUrl != null
-                            ? Image.network(
-                                _existingImageUrl!,
-                                width: double.infinity,
-                                height: 200,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    _buildPlaceholder(),
-                              )
-                            : (_selectedImage != null && _imageBytes != null)
-                            ? Image.memory(
-                                _imageBytes!,
-                                width: double.infinity,
-                                height: 200,
-                                fit: BoxFit.cover,
-                              )
-                            : _buildPlaceholder(),
-                      ),
-                      if (!_isEditMode &&
-                          (_selectedImage != null || _imageBytes != null))
-                        Positioned(
-                          top: 8,
-                          right: 8,
-                          child: IconButton(
-                            icon: const Icon(Icons.close, color: Colors.red),
-                            onPressed: _loading
-                                ? null
-                                : () => setState(() {
-                                    _selectedImage = null;
-                                    _imageBytes = null;
-                                  }),
-                          ),
+              _isEditMode
+                  ? SizedBox()
+                  : InkWell(
+                      onTap: (_loading) ? null : _pickImage,
+                      child: Container(
+                        height: 200,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.grey.shade300),
+                          borderRadius: BorderRadius.circular(8),
+                          color: Colors.grey.shade50,
                         ),
-                      if (_isEditMode)
-                        Positioned(
-                          bottom: 8,
-                          right: 8,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
+                        child: Stack(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: _isEditMode && _existingImageUrl != null
+                                  ? Image.network(
+                                      _existingImageUrl!,
+                                      width: double.infinity,
+                                      height: 200,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (
+                                        context,
+                                        error,
+                                        stackTrace,
+                                      ) => _buildPlaceholder(),
+                                    )
+                                  : (_selectedImage != null &&
+                                        _imageBytes != null)
+                                  ? Image.memory(
+                                      _imageBytes!,
+                                      width: double.infinity,
+                                      height: 200,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : _buildPlaceholder(),
                             ),
-                            decoration: BoxDecoration(
-                              color: Colors.black54,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: const Text(
-                              "Image update coming soon",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
+                            if (!_isEditMode &&
+                                (_selectedImage != null || _imageBytes != null))
+                              Positioned(
+                                top: 8,
+                                right: 8,
+                                child: IconButton(
+                                  icon: const Icon(
+                                    Icons.close,
+                                    color: Colors.red,
+                                  ),
+                                  onPressed: _loading
+                                      ? null
+                                      : () => setState(() {
+                                          _selectedImage = null;
+                                          _imageBytes = null;
+                                        }),
+                                ),
                               ),
-                            ),
-                          ),
+                          ],
                         ),
-                    ],
-                  ),
-                ),
-              ),
+                      ),
+                    ),
               const SizedBox(height: 24),
 
               TextField(
