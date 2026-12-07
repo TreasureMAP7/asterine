@@ -28,7 +28,7 @@ const options: swaggerJsdoc.OAS3Options = {
       },
     },
   },
-  apis: ["backend/src/docs/*.ts"],
+  apis: ["./src/docs/*.ts"],
 };
 
 const specs = swaggerJsdoc(options);
