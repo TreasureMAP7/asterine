@@ -212,7 +212,6 @@ class _RegisterPageState extends State<RegisterPage> {
                           onPressed: () {
                             setState(() {
                               togglePass = !togglePass;
-                              // print(togglePass);
                             });
                           },
                           icon: Icon(

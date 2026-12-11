@@ -131,7 +131,7 @@ class _BusinessStaffPageState extends State<BusinessStaffPage> {
               onChanged: _onSearchChanged,
             ),
           ),
-          // Content Area
+
           Expanded(
             child: _isLoading && _staffs.isEmpty
                 ? const Center(child: CircularProgressIndicator())
@@ -404,7 +404,6 @@ class _StaffDetailSheetState extends State<_StaffDetailSheet> {
                     ),
                     const SizedBox(height: 24),
 
-                    // Detail Info
                     const Text(
                       "Contact Information",
                       style: TextStyle(

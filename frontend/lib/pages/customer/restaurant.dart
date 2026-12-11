@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/config/theme.dart';
 import 'package:frontend/pages/customer/cart.dart';
+import 'package:frontend/services/auth.dart';
 import 'package:frontend/services/cart_services.dart';
 import 'package:frontend/services/product.dart';
 import 'package:frontend/services/restaurant.dart';
@@ -18,11 +19,25 @@ class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
   List<Map<String, dynamic>> _products = [];
   bool _isLoading = true;
   String? _error;
+  int? _userRestaurantId;
 
   @override
   void initState() {
     super.initState();
     _loadData();
+    _loadUserData();
+  }
+
+  Future<void> _loadUserData() async {
+    try {
+      final userData = await AuthService.getMe();
+      if (!mounted) return;
+      setState(() {
+        _userRestaurantId = userData['data']['user']?['restaurantId'];
+      });
+    } catch (e) {
+      print(e);
+    }
   }
 
   Future<void> _loadData() async {
@@ -244,8 +259,8 @@ class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
                               const SizedBox(height: 4),
                               Text(
                                 "Rp ${_formatCurrency(product['price'])}",
-                                style: const TextStyle(
-                                  color: Colors.green,
+                                style: TextStyle(
+                                  color: AppColor.customerMain,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -259,7 +274,9 @@ class _CustomerRestaurantPageState extends State<CustomerRestaurantPage> {
                                 overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 8),
-                              product['stock'] <= 0
+                              _userRestaurantId == widget.restaurantId
+                                  ? SizedBox()
+                                  : product['stock'] <= 0
                                   ? SizedBox()
                                   : SizedBox(
                                       width: double.infinity,

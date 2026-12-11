@@ -325,7 +325,10 @@ class _OrderDetailSheetState extends State<_OrderDetailSheet> {
     });
 
     try {
-      final response = await OrderService.getOrderById(widget.order['id']);
+      final response = await OrderService.getOrderById(
+        'business',
+        widget.order['id'],
+      );
 
       if (!mounted) return;
       setState(() {

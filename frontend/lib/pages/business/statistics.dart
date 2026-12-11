@@ -231,31 +231,25 @@ class _BusinessStatisticsPageState extends State<BusinessStatisticsPage> {
       children: [
         _buildGroupHeader("Revenue Trend", subtitle: "Daily sales performance"),
         const SizedBox(height: 12),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColor.businessMain,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                "Average Daily Revenue",
-                style: TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                "Rp ${_formatCurrency(_stats['averageDailyRevenue'])}",
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          childAspectRatio: 1.6,
+          children: [
+            _buildStatCard(
+              "Average Daily (Lifetime)",
+              "Rp ${_formatCompact(_stats['averageDailyRevenue'])}",
+              icon: Icons.calendar_today,
+            ),
+            _buildStatCard(
+              "Average Daily (7 Days)",
+              "Rp ${_formatCompact(_stats['averageDailyRevenueLast7Days'])}",
+              icon: Icons.date_range,
+            ),
+          ],
         ),
         const SizedBox(height: 20),
 

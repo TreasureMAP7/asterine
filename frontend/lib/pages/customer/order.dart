@@ -71,7 +71,7 @@ class _CustomerOrderPageState extends State<CustomerOrderPage> {
     );
 
     try {
-      final response = await OrderService.getOrderById(order['id']);
+      final response = await OrderService.getOrderById('customer', order['id']);
       final orderDetail = response['data']['order'];
 
       if (!mounted) return;
@@ -209,7 +209,10 @@ class _CustomerOrderPageState extends State<CustomerOrderPage> {
                         onPressed: () async {
                           Navigator.pop(sheetContext);
                           try {
-                            await OrderService.cancelOrder(orderDetail['id']);
+                            await OrderService.cancelOrder(
+                              'customer',
+                              orderDetail['id'],
+                            );
                             if (!mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -257,7 +260,6 @@ class _CustomerOrderPageState extends State<CustomerOrderPage> {
                           final rating = await showDialog<int>(
                             context: context,
                             builder: (dialogContext) => AlertDialog(
-                              
                               title: const Text("Rate this order"),
                               content: Row(
                                 mainAxisSize: MainAxisSize.min,

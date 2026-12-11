@@ -337,7 +337,8 @@ export class OrderController {
       }
 
       const { orderId } = params.data;
-      const { id: userId, role, restaurantId: userRestaurantId } = req.user!;
+      const scope = req.query.scope === "business" ? "business" : "customer";
+      const { id: userId, restaurantId: userRestaurantId } = req.user!;
 
       const order = await db.query.ordersTable.findFirst({
         where: eq(ordersTable.id, orderId),
@@ -350,8 +351,8 @@ export class OrderController {
         });
       }
 
-      if (role === "owner" || role === "staff") {
-        if (order.restaurantId !== userRestaurantId) {
+      if (scope === "business") {
+        if (!userRestaurantId || order.restaurantId !== userRestaurantId) {
           return res.status(403).json({
             success: false,
             message: "This order is not your restaurant's order",
@@ -504,6 +505,7 @@ export class OrderController {
       }
 
       const { orderId } = params.data;
+      const scope = req.query.scope === "business" ? "business" : "customer";
       const { id: userId, role, restaurantId: userRestaurantId } = req.user!;
 
       const order = await db.query.ordersTable.findFirst({
@@ -516,8 +518,9 @@ export class OrderController {
           message: "Order not found",
         });
       }
-      if (role === "owner" || role === "staff") {
-        if (order.restaurantId !== userRestaurantId) {
+
+      if (scope === "business") {
+        if (!userRestaurantId || order.restaurantId !== userRestaurantId) {
           return res.status(403).json({
             success: false,
             message: "This order is not your restaurant's order",
@@ -525,10 +528,9 @@ export class OrderController {
         }
       } else {
         if (order.customerId !== userId) {
-          return res.status(403).json({
-            success: false,
-            message: "This is not your order",
-          });
+          return res
+            .status(403)
+            .json({ success: false, message: "This is not your order" });
         }
       }
 
@@ -813,6 +815,13 @@ export class OrderController {
       const averageDailyRevenue =
         daysSinceCreation > 0 ? totalRevenue / daysSinceCreation : 0;
 
+      const totalRevenueLast7Days = dailySales.reduce(
+        (sum, day) => sum + parseFloat(day.revenue || "0"),
+        0,
+      );
+      const averageDailyRevenueLast7Days =
+        daysToShow > 0 ? totalRevenueLast7Days / daysToShow : 0;
+
       const ratedOrders = completedOrders.filter((o) => o.rating !== null);
       const totalRatings = ratedOrders.length;
       const averageRating =
@@ -834,6 +843,7 @@ export class OrderController {
           completedOrders: completedOrders.length,
           cancelledOrders,
           averageDailyRevenue: String(averageDailyRevenue),
+          averageDailyRevenueLast7Days: String(averageDailyRevenueLast7Days),
           averageRating: Number(averageRating.toFixed(1)),
           totalRatings,
         },

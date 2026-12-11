@@ -145,7 +145,6 @@ class _LoginPageState extends State<LoginPage> {
                           onPressed: () {
                             setState(() {
                               togglePass = !togglePass;
-                              // print(togglePass);
                             });
                           },
                           icon: Icon(

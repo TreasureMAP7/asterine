@@ -206,8 +206,8 @@ class _BusinessResDetailPageState extends State<BusinessResDetailPage> {
                             const SizedBox(height: 4),
                             Text(
                               "Rp ${_formatCurrency(product['price'])}",
-                              style: const TextStyle(
-                                color: Colors.green,
+                              style: TextStyle(
+                                color: AppColor.businessMain,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),

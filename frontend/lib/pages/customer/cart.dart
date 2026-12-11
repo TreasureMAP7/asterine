@@ -127,8 +127,7 @@ class _CustomerCartPageState extends State<CustomerCartPage> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green,
                           padding: const EdgeInsets.symmetric(vertical: 16),
-                        ),
-                        // ✅ CHANGED: Handle loading state
+                        ),                        
                         onPressed: _isCheckingOut
                             ? null
                             : () => _checkout(currentTotal, deliveryFee),
@@ -174,13 +173,12 @@ class _CustomerCartPageState extends State<CustomerCartPage> {
               (e) => {
                 'productId': e.product['id'],
                 'quantity': e.quantity,
-                'note': 'Serve with the best quality', // TODO: NOTE
+                'note': 'Serve with the best quality',
               },
             )
             .toList(),
 
-        // TODO: DELIVERY ADDRESS AND NOTE
-        'deliveryAddress': 'Jl. Sudirman No. 10, Jakarta',
+        'deliveryAddress': 'Jl. Jalan ke Depok',
         'note': 'Please ring the doorbell',
       };
 

@@ -15,8 +15,8 @@ class OrderService {
     return await ApiService.get('$_baseRoute?scope=$scope&search=$keyword');
   }
 
-  static Future<dynamic> getOrderById(int orderId) async {
-    return await ApiService.get('$_baseRoute/$orderId');
+  static Future<dynamic> getOrderById(String scope, int orderId) async {
+    return await ApiService.get('$_baseRoute/$orderId?scope=$scope');
   }
 
   static Future<dynamic> getOrderStatistics() async {
@@ -30,8 +30,8 @@ class OrderService {
     return await ApiService.patch('$_baseRoute/$orderId/status', data);
   }
 
-  static Future<dynamic> cancelOrder(int orderId) async {
-    return await ApiService.delete('$_baseRoute/$orderId');
+  static Future<dynamic> cancelOrder(String scope, int orderId) async {
+    return await ApiService.delete('$_baseRoute/$orderId?scope=$scope');
   }
 
   static Future<dynamic> rateOrder(
