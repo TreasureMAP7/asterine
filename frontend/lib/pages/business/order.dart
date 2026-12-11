@@ -59,7 +59,9 @@ class _BusinessOrderPageState extends State<BusinessOrderPage> {
 
       if (!mounted) return;
       setState(() {
-        _orders = List<Map<String, dynamic>>.from(response['data']['orders']);
+        _orders = List<Map<String, dynamic>>.from(response['data']['orders'])
+            .reversed
+            .toList();
         _isLoading = false;
       });
     } catch (e) {

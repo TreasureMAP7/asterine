@@ -28,7 +28,9 @@ class _CustomerOrderPageState extends State<CustomerOrderPage> {
       final response = await OrderService.getOrders('customer');
       if (!mounted) return;
       setState(() {
-        _orders = List<Map<String, dynamic>>.from(response['data']['orders']);
+        _orders = List<Map<String, dynamic>>.from(response['data']['orders'])
+            .reversed
+            .toList();
         _isLoading = false;
       });
     } catch (e) {
