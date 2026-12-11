@@ -348,6 +348,7 @@ class _BusinessResFormPageState extends State<BusinessResFormPage> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
+        SizedBox(width: double.infinity),
         Icon(Icons.add_photo_alternate, size: 48, color: Colors.grey.shade400),
         const SizedBox(height: 8),
         Text(

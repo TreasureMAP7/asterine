@@ -84,7 +84,7 @@ class _CustomerOrderPageState extends State<CustomerOrderPage> {
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
-        builder: (context) {
+        builder: (sheetContext) {
           return Padding(
             padding: EdgeInsets.only(
               left: 24,
@@ -207,7 +207,7 @@ class _CustomerOrderPageState extends State<CustomerOrderPage> {
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
                         onPressed: () async {
-                          Navigator.pop(context);
+                          Navigator.pop(sheetContext);
                           try {
                             await OrderService.cancelOrder(orderDetail['id']);
                             if (!mounted) return;
@@ -253,10 +253,11 @@ class _CustomerOrderPageState extends State<CustomerOrderPage> {
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
                         onPressed: () async {
-                          Navigator.pop(context);
+                          Navigator.pop(sheetContext);
                           final rating = await showDialog<int>(
                             context: context,
-                            builder: (context) => AlertDialog(
+                            builder: (dialogContext) => AlertDialog(
+                              
                               title: const Text("Rate this order"),
                               content: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -266,10 +267,10 @@ class _CustomerOrderPageState extends State<CustomerOrderPage> {
                                       icon: const Icon(
                                         Icons.star,
                                         color: Colors.amber,
-                                        size: 36,
+                                        size: 32,
                                       ),
                                       onPressed: () =>
-                                          Navigator.pop(context, i),
+                                          Navigator.pop(dialogContext, i),
                                     ),
                                 ],
                               ),

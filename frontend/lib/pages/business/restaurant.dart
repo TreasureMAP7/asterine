@@ -135,7 +135,7 @@ class _BusinessRestaurantPageState extends State<BusinessRestaurantPage> {
   }
 
   String _formatCurrency(dynamic value) {
-    final amount = int.tryParse(value.toString()) ?? 0;
+    final amount = double.tryParse(value.toString()) ?? 0;
     return amount.toString().replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]}.',

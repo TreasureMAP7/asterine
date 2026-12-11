@@ -43,6 +43,6 @@ class ApplicationService {
     int applicationId,
     Map<String, dynamic> data,
   ) async {
-    return await ApiService.post('$_baseRoute/$applicationId/status', data);
+    return await ApiService.patch('$_baseRoute/$applicationId/status', data);
   }
 }
